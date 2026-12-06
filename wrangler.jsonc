@@ -1,0 +1,128 @@
+{
+  "name": "blockcraft-first-lesson-preview",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/",
+      "/demo",
+      "/app-renderer",
+      "/api/*"
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LESSON_ACCOUNT",
+        "class_name": "LessonAccount"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "lesson-v1",
+      "new_sqlite_classes": [
+        "LessonAccount"
+      ]
+    }
+  ],
+  "vars": {
+    "MODE": "offline",
+    "CLASS_CALLS": "24",
+    "GROUP_CALLS": "2",
+    "CLASS_NANO": "5000000000",
+    "GROUP_NANO": "5000000000",
+    "ACCOUNT_KIND": "live"
+  },
+  "env": {
+    "staging": {
+      "name": "blockcraft-first-lesson-staging",
+      "workers_dev": true,
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "LESSON_ACCOUNT",
+            "class_name": "LessonAccount"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "lesson-v1",
+          "new_sqlite_classes": [
+            "LessonAccount"
+          ]
+        }
+      ],
+      "vars": {
+        "MODE": "offline",
+        "CLASS_CALLS": "24",
+        "GROUP_CALLS": "2",
+        "CLASS_NANO": "5000000000",
+        "GROUP_NANO": "5000000000",
+        "ACCOUNT_KIND": "simulation"
+      }
+    },
+    "kimi": {
+      "name": "blockcraft-first-lesson-kimi-pilot",
+      "workers_dev": true,
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "LESSON_ACCOUNT",
+            "class_name": "LessonAccount"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "lesson-v1",
+          "new_sqlite_classes": [
+            "LessonAccount"
+          ]
+        }
+      ],
+      "vars": {
+        "MODE": "offline",
+        "CLASS_CALLS": "2",
+        "GROUP_CALLS": "2",
+        "CLASS_NANO": "1000000000",
+        "GROUP_NANO": "1000000000",
+        "ACCOUNT_KIND": "live",
+        "CLASS_ID": "kimi-pilot-20261206",
+        "GRANT_KIND": "independent"
+      }
+    },
+    "production": {
+      "name": "blockcraft-kimi-classroom",
+      "workers_dev": true,
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "LESSON_ACCOUNT",
+            "class_name": "LessonAccount"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "lesson-v1",
+          "new_sqlite_classes": [
+            "LessonAccount"
+          ]
+        }
+      ],
+      "vars": {
+        "MODE": "live",
+        "PUBLIC_CLASSROOM": "1",
+        "ACCOUNT_KIND": "live",
+        "CLASS_ID": "free-studio-20261206"
+      }
+    }
+  },
+  "keep_vars": true
+}

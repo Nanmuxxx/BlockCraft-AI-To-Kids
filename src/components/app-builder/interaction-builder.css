@@ -1,0 +1,34 @@
+.app-spec-workshop__editing-tools { min-width: 0; margin: 18px 24px 16px; padding: 18px; border: 1px solid #ecd5bd; border-radius: 16px; background: linear-gradient(125deg, #fff7ed, #fffcf7); box-shadow: 0 3px 12px #925a2606; }
+.app-spec-workshop__tools-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.app-spec-workshop__tools-heading strong { display: block; color: var(--ink, #302b29); font-size: 14px; }
+.app-spec-workshop__tools-heading span { display: block; margin-top: 3px; color: var(--ink-soft, #6f6560); font-size: 11px; }
+.app-spec-workshop__tools-heading > button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 10px; border: 1px solid #e4b184; border-radius: 9px; background: #fff0df; color: #9c512b; font: inherit; font-family: var(--font-body, sans-serif); font-size: 11px; cursor: pointer; }
+.app-spec-workshop__tools-heading > button:hover:not(:disabled) { background: #ffebd7; border-color: #dba47c; }
+.app-spec-workshop__tools-heading > button:disabled { opacity: .5; cursor: not-allowed; }
+.interaction-builder { min-width: 0; }
+.interaction-builder__binding { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; font-size: 12px; }
+.interaction-builder__binding > span:first-child { display: inline-flex; flex: none; align-items: center; gap: 6px; color: var(--ink-soft, #6f6560); }
+.interaction-builder__binding > span:first-child svg { color: #b4754d; }
+.interaction-builder__select { position: relative; display: flex; min-width: 0; max-width: 100%; }
+.interaction-builder__select select { appearance: none; min-width: 130px; max-width: 100%; min-height: 36px; padding: 7px 32px 7px 12px; border: 1px solid #e4b184; border-radius: 9px; background: #fff0df; color: #94502d; font: inherit; font-family: var(--font-body, sans-serif); font-weight: 600; cursor: pointer; text-overflow: ellipsis; }
+.interaction-builder__select > svg { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); color: #ad7752; pointer-events: none; }
+.interaction-builder__actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.interaction-builder__actions > button { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 72px; padding: 12px; border: 1px solid #e4b184; border-radius: 12px; background: #fff0df; color: #9c512b; text-align: left; font: inherit; font-family: var(--font-body, sans-serif); cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.interaction-builder__actions > button:hover:not(:disabled) { border-color: #cf7b43; background: #ffe2c7; box-shadow: 0 3px 9px #b16b2820; }
+.interaction-builder__icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border: 1px solid #f2d7bd; border-radius: 10px; background: #ffeddb; color: #ae5b2b; }
+.interaction-builder__actions > button > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.interaction-builder__actions strong { display: block; font-size: 12px; font-weight: 600; }
+.interaction-builder__actions small { display: block; margin-top: 4px; color: #7d6c5d; font-size: 10px; line-height: 1.6; }
+.interaction-builder__actions > button:disabled, .interaction-builder select:disabled { opacity: .5; cursor: not-allowed; }
+.interaction-builder > [role=status] { margin: 12px 0 0; padding: 9px 12px; border: 1px solid #eedac4; border-radius: 9px; background: #fff3e4; color: #82522f; font-size: 12px; overflow-wrap: anywhere; }
+.app-spec-workshop__editing-tools :focus-visible { outline: 2px solid var(--brand-deep, #d9702f); outline-offset: 3px; }
+@media (min-width: 1001px) and (max-width: 1350px) { .interaction-builder__actions > button { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 640px) {
+  .app-spec-workshop__editing-tools { margin: 12px; padding: 14px; }
+  .app-spec-workshop__tools-heading { align-items: flex-start; }
+  .interaction-builder__actions { grid-template-columns: minmax(0, 1fr); }
+  .interaction-builder__actions > button { min-height: 64px; }
+  .interaction-builder__select { flex: 1; }
+  .interaction-builder__select select { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .interaction-builder__actions > button { transition: none; } }

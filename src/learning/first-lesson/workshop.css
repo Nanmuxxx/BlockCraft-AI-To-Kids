@@ -1,0 +1,227 @@
+/* The classroom uses the same four brick colours as the BlockCraft mark. */
+.lf {
+  --ink: #392e29;
+  --muted: #645447;
+  --edge: #664733;
+  --apricot: #f8d5bc;
+  --mint: #b8dbce;
+  --mist: #c9d6f2;
+  --studs: repeating-linear-gradient(90deg, transparent 0 5px, currentColor 5px 15px, transparent 15px 24px);
+  background-color: #fffbf6;
+  background-image: radial-gradient(#e9dfd1 0.75px, transparent .85px);
+  background-size: 18px 18px;
+}
+.lf-top { min-height: 62px; border-bottom: 2px solid #deccb8; }
+.lf-top > span { color: var(--muted); font-size: .9rem; }
+.lf-top > a, .lf-old > a { text-decoration-color: #ce8d60; text-underline-offset: 4px; }
+.lf-main { padding-top: 16px; }
+.lf-meta { margin-bottom: 8px; font-weight: 650; }
+.lf-progress {
+  background: #f1e4d3;
+  padding: 4px;
+  border: 1px solid #cfbba6;
+  border-radius: 10px;
+  gap: 4px;
+}
+.lf-progress button { position: relative; border-radius: 6px; }
+.lf-progress button:disabled { background: #fbf6ed; color: #6a5a4e; }
+.lf-progress button[aria-current='step'] {
+  background: #f28c52; box-shadow: inset 0 -3px #bf663b; color: #382419;
+}
+.lf-progress button[aria-current='step']:hover { background: #ffa672; }
+.lf-stage-icon { width: 17px; height: 17px; flex: none; }
+.lf-progress button:disabled .lf-stage-icon { color: #897565; }
+.lf-stage-trigger > span:first-child { display: inline-flex; align-items: center; gap: 5px; }
+.lf-title { margin: 20px 0 16px; }
+.lf h1 { font-weight: 850; }
+.lf-session { background: #fffdf8; border-color: #cfb999; box-shadow: 0 3px #ebdbc6; }
+.lf button.lf-primary, .lf a.lf-primary, .lf button.lf-entry-submit {
+  color: #422613;
+  background: #f28c52;
+  border: 2px solid #754324;
+  box-shadow: 0 3px #754324, inset 0 2px #ffc394;
+  border-radius: 7px;
+}
+.lf button.lf-primary:hover:enabled, .lf a.lf-primary:hover, .lf button.lf-entry-submit:hover:enabled { background: #ffa76b; }
+.lf button.lf-primary:disabled { color: #71675a; background: #f2ece4; border-color: #d4c4ae; box-shadow: none; }
+.lf button.lf-primary:active:enabled, .lf button.lf-entry-submit:active:enabled { transform: translateY(2px); box-shadow: 0 1px #754324; }
+
+.lf-opening, .lf-feature {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.12fr);
+  gap: 0; align-items: stretch; overflow: hidden;
+  border: 2px solid var(--edge); border-radius: 14px;
+  box-shadow: 0 5px #ccb093;
+  background: #ffddad;
+}
+.lf-report, .lf-feature > div:first-child {
+  position: relative; isolation: isolate;
+  justify-content: center; padding: clamp(22px,3vw,42px);
+  background-color: #ffe1b7;
+  background-image: radial-gradient(#efc79b .8px,transparent 1px);
+  background-size: 12px 12px;
+  border-radius: 0;
+}
+.lf-report {
+  padding-right: clamp(100px,10vw,145px);
+}
+.lf-report > .lf-kicker, .lf-report > .lf-source {
+  align-self: flex-start;
+  border: 1px solid #a06539; border-radius: 3px;
+  box-shadow: 2px 2px #ecb379;
+  padding: 2px 10px;
+  background: #fff4da; color: #713d25; margin-bottom: 10px;
+}
+.lf-report blockquote { font-size: clamp(1.35rem,2.25vw,2.05rem); font-weight: 780; line-height: 1.38; }
+.lf-report p:not(.lf-source) { font-size: .95rem; color: #5e4535; margin: 0; }
+.lf-report-cat {
+  position: absolute; right: 4%; bottom: 10%;
+  width: clamp(76px,8vw,116px); height: auto; image-rendering: pixelated;
+  filter: drop-shadow(2px 3px 0 rgba(109,65,32,.18));
+}
+.lf-report-cat, .lf-coach-cat { transform-origin: 50% 95%; }
+@media (prefers-reduced-motion: no-preference) {
+  .lf-opening:hover .lf-report-cat, .lf-coach:focus-within .lf-coach-cat { animation: lf-cat-listen 360ms ease-out; }
+}
+@keyframes lf-cat-listen {
+  0%,100% { transform: translateY(0); }
+  40% { transform: translateY(-5px) rotate(-3deg); }
+}
+.lf-cups {
+  position: relative; isolation: isolate; overflow: hidden;
+  max-width: none; margin: 0;
+  align-items: end; justify-content: center;
+  gap: clamp(18px,3vw,52px);
+  border-radius: 0; border-left: 2px solid var(--edge);
+  padding: 18px 20px 14px;
+  /* A mint display wall, a bevelled wooden counter and its orange brick front. */
+  background:
+    linear-gradient(0deg,#eb9d65 0 11%,#be764b 11% 12%,#f7c892 12% 21%, #fbe3b1 21% 23%,#739e8c 23% 24%,transparent 24%),
+    linear-gradient(90deg,rgba(255,255,255,.16) 2px,transparent 2px) 0 0 / 32px 32px,
+    linear-gradient(rgba(255,255,255,.19) 2px,transparent 2px) 0 0 / 32px 32px,
+    #b8dbce;
+}
+.lf-cups::before, .lf-cups::after { content: ''; position: absolute; z-index: -1; pointer-events: none; }
+.lf-cups::before {
+  width: 8px; height: 8px; left: 8%; top: 14%; color: #ecf6de;
+  box-shadow: 0 8px,8px 8px,16px 8px,24px 8px,32px 8px,8px 0,16px 0,16px -8px,24px 0;
+}
+.lf-cups::after {
+  left: 0; right: 0; bottom: 0; height: 8%;
+  background: repeating-linear-gradient(90deg,transparent 0 46px,#ca8357 46px 48px);
+}
+.lf-counter-awning {
+  position: absolute; inset: 0 0 auto; height: 15px; pointer-events: none;
+  background: repeating-linear-gradient(90deg,#f39861 0 28px,#fff0c9 28px 56px);
+  border-top: 3px solid #e3ae7e;
+  box-shadow: inset 0 -3px #0001, 0 2px #698978;
+}
+.lf-counter-bricks {
+  position: absolute; left: 3%; bottom: 24%;
+  width: 46px; height: 16px;
+  border: 2px solid #856b5b; background: #f2ad79;
+  box-shadow: inset 0 -3px #d18a63;
+}
+.lf-counter-bricks::before, .lf-counter-bricks i::before {
+  content: ''; position: absolute; left: 3px; bottom: 100%; width: 8px; height: 4px;
+  background: #af815d; box-shadow: 12px 0 #af815d;
+}
+.lf-counter-bricks i {
+  position: absolute; bottom: 100%; left: 11px; width: 29px; height: 12px;
+  border: 2px solid #68777a; background: #c9d6f2; box-shadow: inset 0 -2px #afbbd1;
+}
+.lf-counter-bricks i::before { background: #829ca8; box-shadow: 11px 0 #829ca8; }
+.lf-counter-bricks i + i { bottom: -2px; left: 37px; height: 11px; background: #c5d8ae; border-color: #728063; }
+.lf-cups figure, .lf-opening .lf-cups figure {
+  display: grid; justify-items: center; align-items: end;
+  position: relative; gap: 5px;
+  width: 35%; max-width: 150px; margin: 0;
+}
+.lf-cup-sprite {
+  display: block; width: 100%; max-width: 126px; height: auto;
+  filter: drop-shadow(3px 4px 0 rgba(54,81,67,.18));
+}
+.lf-cups figcaption {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 2px 9px 2px 3px; margin: 0;
+  background: #fff4d9; border: 1px solid #846548;
+  border-radius: 4px; font-size: .85rem; line-height: 1.2; color: #463828;
+}
+.lf-cups figcaption b {
+  display: grid; place-items: center; width: 21px; height: 21px;
+  background: #f6bb83; font: 800 15px/1 ui-monospace,monospace;
+}
+.lf-cups figure:last-of-type figcaption b { background: #c0d1e9; }
+.lf-feature { padding: 0; }
+.lf-feature > div:first-child { display: grid; align-content: center; justify-items: start; }
+.lf-feature .lf-cups { min-height: 230px; }
+.lf-old { background: #fffdf8; }
+.lf-predictions fieldset, .lf-revise-edit, .lf-coach, .lf-candidates, .lf-register {
+  border: 1px solid #c4ac90; border-radius: 9px;
+  background: #fffdf8; box-shadow: 0 3px #e7d6bf;
+}
+.lf-predictions fieldset { border-top: 3px solid #afcfc2; }
+.lf-predictions fieldset:nth-child(2) { border-top-color: #adbfdf; }
+.lf-predictions legend {
+  background: #d6eae0; border: 1px solid #adc7b9; padding: 1px 10px; border-radius: 4px;
+  color: #33493c;
+}
+.lf-predictions fieldset:nth-child(2) legend { background: #dce5f6; color: #3d485f; border-color: #bcc9df; }
+.lf input:not([type='checkbox']), .lf textarea, .lf select { background-color: white; }
+.lf .lf-choices label {
+  background: #fffaf2; border: 1px solid #c9b699; border-bottom-width: 3px;
+  border-radius: 6px; padding: 4px 10px; margin: 4px 8px 0 0;
+}
+.lf .lf-choices label:has(input:checked) { background: #ffe0bc; border-color: #a15d34; }
+.lf-coach-label { display: flex; gap: 10px; align-items: center; }
+.lf-coach-cat { width: 51px; height: auto; image-rendering: pixelated; }
+.lf-blocks {
+  gap: 14px; margin-top: 26px; padding: 12px 0 6px;
+}
+.lf-blocks strong {
+  position: relative; padding: 9px 15px;
+  background: #f8c29a; border: 2px solid #89674c; color: #443826;
+  border-radius: 4px; box-shadow: inset 0 -4px #0001,0 2px #89674c;
+  transition: transform 180ms ease;
+}
+.lf-blocks strong::before {
+  content: ''; position: absolute; bottom: 100%; left: 8px;
+  height: 7px; width: 45px; color: #89674c; background: var(--studs);
+}
+.lf-blocks strong:nth-child(2) { background: var(--mint); }
+.lf-blocks strong:nth-child(3) { background: var(--mist); }
+.lf-blocks[data-connected='true'] { gap: 4px; }
+.lf-result, .lf-check-receipt { background: #e1eee2; }
+.lf-peer-task, .lf-clue-detail { background: #fff0dc; border-color: #d78850; }
+@media (max-width: 820px) {
+  .lf-report { padding: 20px 84px 20px 18px; }
+  .lf-report-cat { width: 68px; right: 8px; }
+  .lf-title { margin: 14px 0; }
+  .lf-progress { gap: 3px; }
+}
+@media (min-width:581px) and (max-width:780px) {
+  .lf-progress { grid-template-columns: repeat(9,minmax(0,1fr)); }
+}
+@media (max-width:580px) {
+  .lf-top { min-height: 50px; }
+  .lf-main { padding-top: 6px; }
+  .lf-title { margin: 10px 0; }
+  .lf-top > a { font-size: .9rem; }
+  .lf button.lf-stage-trigger { background: #ffdfba; border: 1px solid #ac7b52; box-shadow: inset 0 -2px #e7b588; }
+  .lf-opening, .lf-feature { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .lf-report { min-height: 85px; padding: 9px 73px 9px 12px; }
+  .lf-report-cat { width: 59px; right: 8px; bottom: 10px; }
+  .lf-report > .lf-kicker, .lf-report > .lf-source { font-size: .74rem; padding: 0 6px; margin-bottom: 3px; }
+  .lf-report blockquote { font-size: 1.04rem; margin-bottom: 3px; }
+  .lf-report p:not(.lf-source) { font-size: .83rem; line-height: 1.42; }
+  .lf-cups, .lf-opening .lf-cups { border-left: none; border-top: 2px solid var(--edge); padding: 6px 12px 7px; gap: 28px; }
+  .lf-cup-sprite { width: 74px; }
+  .lf-counter-awning { height: 7px; border-top-width: 1px; }
+  .lf-counter-bricks { transform-origin: left bottom; transform: scale(.57); }
+  .lf-cups figure, .lf-opening .lf-cups figure { width: 85px; gap: 3px; }
+  .lf-cups figcaption { font-size: .73rem; }
+  .lf-cups figcaption b { width: 16px; height: 16px; font-size: 12px; }
+  .lf-feature .lf-cups { min-height: 145px; }
+  .lf-feature .lf-cup-sprite { width: 94px; }
+  .lf-blocks { row-gap: 20px; }
+}
