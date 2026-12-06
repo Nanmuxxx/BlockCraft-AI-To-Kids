@@ -558,6 +558,39 @@
   color: #28513d;
   font-size: 0.9rem;
 }
+.studio-mochi-bubble {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #c3d2ea;
+  box-shadow: 0 2px 8px rgba(72, 102, 146, 0.08);
+}
+.studio-mochi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.studio-mochi-head strong {
+  color: #355078;
+}
+.studio-mochi-head small {
+  color: #6b7d99;
+  font-size: 0.8rem;
+}
+.studio-mochi-body {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: #2f3a4a;
+}
+.studio-mochi-stale {
+  display: block;
+  margin-top: 8px;
+  color: #7c5228;
+}
 .studio-field-hint {
   margin: 6px 0 10px;
   padding: 6px 10px;

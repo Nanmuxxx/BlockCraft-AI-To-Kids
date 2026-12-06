@@ -293,3 +293,19 @@ test('a requested form edit only proposes one of the available fields', () => {
     assert.equal(normalize(request(edit)),null)
   }
 })
+
+test('live Kimi mentor replies accept warm original Chinese guidance while blocking spoilers and PII', () => {
+  const warm = {
+    questionId: 'opening',
+    reason: '你已经细心地把颜色和图案都记下来啦！因为两只杯子都是蓝色猫咪，试着多问一句杯盖怎么打开，猜猜清单会留下几只？',
+  }
+  assert.deepEqual(suggestion(review, JSON.stringify(warm)), { kind: 'review', ...warm })
+  for (const unsafe of [
+    '直接选 B 号杯就行，答案是 B。',
+    '请把你的真实姓名和手机号填进登记表。',
+    '太短',
+    '访问 https://example.com 看答案。',
+  ]) {
+    assert.equal(suggestion(review, JSON.stringify({ questionId: 'opening', reason: unsafe })), null)
+  }
+})

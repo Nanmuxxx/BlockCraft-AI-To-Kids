@@ -67,24 +67,104 @@ function choices(r) {
     ? { questionId: fieldIds, reason: reasons.review }
     : { fieldId: [r.fieldId], proposedLabel: labels[r.fieldId], reason: reasons.rename }
 }
+const fieldNames = {
+  color: '颜色',
+  pattern: '图案',
+  opening: '款式（打开方式）',
+  place: '发现地点',
+}
+const blockNames = {
+  form: '登记表',
+  list: '物品清单',
+  filter: '线索筛选',
+  metric: '计数器',
+}
+const missionDescriptions = {
+  cup: '帮失主小满从两只蓝色猫咪水杯中找出她的那只（她记得杯盖按一下就会弹开）',
+  intake: '帮捡到纸飞机的小禾搭一个登记台，让同伴能登记并从清单里找到它',
+  unknown: '小满只记得杯子是蓝色的、有猫贴纸，记不清别的特征；思考线索不够时为什么还不能把杯子交还',
+  campus: '课后迁移练习：开一家校园失物招领处，把学到的方法用到雨伞、笔袋、钥匙串等多种失物上',
+}
+const normalizeReason = (text) => (typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '')
+const safeMentorReason = (text) => {
+  const clean = normalizeReason(text)
+  if (clean.length < 12 || clean.length > 180) return false
+  if (/`/.test(clean) || /https?:\/\/|www\./i.test(clean)) return false
+  if (!/[\u4e00-\u9fff]/.test(clean)) return false
+  if (/(真实姓名|真名|手机号|电话号码|家庭住址|身份证|微信号|QQ号|密码|账号)/i.test(clean)) return false
+  if (/(答案是\s*[AB]|就是\s*[AB]\s*号|直接选\s*[AB]\s*号|候选\s*B)/i.test(clean)) return false
+  return true
+}
+function describeDesign(design, selectedFields) {
+  const mission = design.mission || 'cup'
+  const placed = design.blocks.map((b) => blockNames[b] || b)
+  const missingBlocks = Object.keys(blockNames)
+    .filter((b) => !design.blocks.includes(b))
+    .map((b) => blockNames[b])
+  const clues = (design.clues || []).map((k) => fieldNames[k] || k)
+  return {
+    当前课堂任务: missionDescriptions[mission] || missionDescriptions.cup,
+    孩子已放好的积木: placed.length ? placed.join('、') : '还没有放积木',
+    积木盒里还没放的积木: missingBlocks.join('、') || '全都放好啦',
+    已接入筛选的线索: clues.length ? clues.join('、') : '还没有接入筛选线索',
+    已用到的预设线索: selectedFields.map((k) => fieldNames[k] || k).join('、') || '暂无',
+    孩子自己新设计的问题数量: design.customFields,
+    登记表当前题目数: design.formSize,
+    ...(design.formEdit
+      ? {
+          孩子委托的改表方向: {
+            add: '想给登记表多加一道有用的问题',
+            first: '想把一道最容易回答的题挪到登记表最前面',
+            last: '想把一道可以稍后再答的题挪到最后面',
+          }[design.formEdit.action],
+          可调整的候选题目: design.formEdit.candidates.map((k) => `${k}（${fieldNames[k] || k}）`),
+        }
+      : {}),
+  }
+}
 export function providerBody(r, model = 'deepseek-flash') {
+  const kimi = model === kimiModel
   const context =
     r.kind === 'review'
-      ? {
-          task: r.design?.formEdit ? '孩子主动请你帮忙修改招领登记表。在候选字段中选一个最适合委托且符合改动意图的字段，供孩子确认后执行。' : r.design ? '你是温柔耐心的猫咪导师。根据孩子选的委托、已连接的线索与已有积木，选一条能亲手试、能观察到变化的提示。' : '两只水杯都是蓝色，有猫图案。孩子选了这些特征，请比较它们，选一个值得追问的特征。',
-          ...(r.design ? { design:r.design } : {}),
-          selectedFields: r.selectedFields,
-        }
+      ? r.design
+        ? {
+            场景: r.design.formEdit
+              ? '孩子主动请你帮忙优化招领登记表。请从候选题目里选一个最符合当前任务和改表方向的 questionId，再用 Mochi 的口吻说明为什么这样改对同伴更友好，并邀请他改完后请同伴试填看看。'
+              : '孩子正在自己搭建失物招领台。请先看见并肯定他已经放好的积木或选好的线索，再用清晰易懂的小逻辑给出一个马上能动手试的建议，最后留一个温和的开放小问题激发他的好奇心。',
+            作品现状: describeDesign(r.design, r.selectedFields),
+            参考思路: choices(r).reason,
+          }
+        : {
+            场景: '水杯课堂审阅环节：桌上有两只都是蓝色、都贴着猫贴纸的水杯。孩子刚刚挑出了想记录的线索，请结合他已选的线索，肯定他的观察，再从逻辑上引导他思考还有哪项特征最能把两只相似的杯子分开。',
+            孩子已勾选的线索: r.selectedFields.map((k) => fieldNames[k] || k),
+            尚未勾选的线索: fieldIds.filter((k) => !r.selectedFields.includes(k)).map((k) => fieldNames[k] || k),
+            参考思路: choices(r).reason,
+          }
       : {
-          task: '根据同伴试用笔袋的观察，只选择一个易懂的新标签。',
-          fieldId: r.fieldId,
-          observation: r.observation,
-          intent: r.intent,
+          场景: '同伴试用后改进环节：孩子观察了同伴试用招领台时卡住的地方，想把一个字段名改得更让同伴一看就懂。请从 allowed.proposedLabel 中挑一个最贴合意图的名称，并用 Mochi 的口吻肯定他注意到了同伴的感受，说明为什么这个新问法更好懂，再鼓励他改完请同伴再试一次。',
+          要改的题目: `${r.fieldId}（${fieldNames[r.fieldId] || r.fieldId}）`,
+          同伴卡住的现象: r.observation === 'unclear-label' ? '原来的词不太好懂，同伴停下来想了一会儿' : '同伴找选项花了不少时间',
+          孩子想改的方向: r.intent === 'ask-question' ? '把名词换成一句好懂的小问题' : '改得更简短好读',
         }
+  const schemaRule =
+    r.kind === 'review'
+      ? '请输出单个 JSON 对象，且严格只包含两个键："questionId" 和 "reason"（严禁输出 fieldId、proposedLabel 或其他任何多余的键）。其中 questionId 必须严格从 allowed.questionId 中选一项。'
+      : '请输出单个 JSON 对象，且严格只包含三个键："fieldId"、"proposedLabel" 和 "reason"（严禁输出 questionId 或其他任何多余的键）。其中 fieldId 和 proposedLabel 必须严格从 allowed 对应数组中选一项。'
+  const systemPrompt = kimi
+    ? [
+        '你是 Mochi，一位温柔、耐心、善于鼓励和启发思考的小猫导师，正陪 8–12 岁的孩子一起搭建「失物招领台」。',
+        schemaRule,
+        'reason 请你亲自用 Mochi 的口吻写 2–3 句自然温暖的中文（严格控制在 50–120 字以内，单段不换行），遵循三步节奏：',
+        '1) 真诚看见并肯定孩子已经做出的具体行动（不空洞夸奖）；',
+        '2) 用孩子听得懂的因果逻辑，给出一个眼前就能动手试的小动作；',
+        '3) 结尾留 1 个温和的好奇心小问题，把发现和决定权留给孩子。',
+        '风格要求：像真人面对面轻声说话，不用软件术语，不每句加“喵”，不连续发问，绝不提前剧透隐藏答案，绝不索要任何真实个人信息。如果孩子有自己新设计的问题，你看不到题目文字，只能诚实地鼓励他请同伴试填观察效果。',
+      ].join('\n')
+    : '你是课堂助手。输出单个JSON对象。每个键的值必须是给出的allowed列表中的一项；不增加键。opening指打开方式，place指发现地点。不要猜主人或公布隐藏答案。'
   return {
     model,
     response_format: { type: 'json_object' },
-    ...(model === kimiModel
+    ...(kimi
       ? {
           reasoning_effort: 'low',
           max_completion_tokens: kimiLimits.output,
@@ -94,8 +174,7 @@ export function providerBody(r, model = 'deepseek-flash') {
     messages: [
       {
         role: 'system',
-        content:
-          '你是课堂助手。输出单个JSON对象。每个键的值必须是给出的allowed列表中的一项；不增加键。opening指打开方式，place指发现地点。不要猜主人或公布隐藏答案。',
+        content: systemPrompt,
       },
       { role: 'user', content: JSON.stringify({ ...context, allowed: choices(r) }) },
     ],
@@ -109,10 +188,15 @@ export function suggestion(r, raw) {
     return null
   }
   const allowed = choices(r)
-  return exact(output, Object.keys(allowed)) &&
-    Object.entries(allowed).every(([key, values]) => values.includes(output[key]))
-    ? { kind: r.kind, ...output }
-    : null
+  if (!exact(output, Object.keys(allowed))) return null
+  for (const [key, values] of Object.entries(allowed)) {
+    if (key === 'reason') {
+      if (!values.includes(output.reason) && !safeMentorReason(output.reason)) return null
+    } else if (!values.includes(output[key])) {
+      return null
+    }
+  }
+  return { kind: r.kind, ...output, reason: normalizeReason(output.reason) }
 }
 export function normalizedUsage(u) {
   const {

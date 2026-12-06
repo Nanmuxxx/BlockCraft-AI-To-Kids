@@ -82,7 +82,7 @@ export function validResult(request: CoachRequest, body: CoachResponse): boolean
   if (body.status === 'degraded') return body.source === 'offline-hint' && errors.includes(body.error)
   if (body.status !== 'ready' || !['simulated-mochi', 'live-mochi'].includes(body.source)) return false
   const s = body.suggestion
-  if (!s || s.kind !== request.kind || typeof s.reason !== 'string' || !s.reason.trim() || s.reason.length > 60)
+  if (!s || s.kind !== request.kind || typeof s.reason !== 'string' || !s.reason.trim() || s.reason.length > 200)
     return false
   return s.kind === 'review'
     ? fieldIds.includes(s.questionId) && (request.kind !== 'review' || !request.design?.formEdit || request.design.formEdit.candidates.includes(s.questionId))

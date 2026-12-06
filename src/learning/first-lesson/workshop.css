@@ -269,6 +269,31 @@
 .lf-coach-lead {
   font-size: 1.08rem;
   color: #462715;
+  margin-bottom: 8px;
+}
+.lf-mochi-bubble {
+  padding: 14px 16px;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: #fff9f0;
+  border: 1px solid #ecc9a2;
+  box-shadow: 0 2px 8px rgba(137, 83, 49, 0.08);
+}
+.lf-coach-body {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: #3d2d22;
+}
+.lf-coach-thinking {
+  margin: 8px 0;
+  color: #8b4a1e;
+  font-weight: 600;
+}
+.lf-coach-stale {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: #7c4d26;
 }
 .lf-coach-local {
   padding: 8px 12px;

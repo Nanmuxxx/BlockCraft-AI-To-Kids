@@ -446,34 +446,38 @@ export function CoachBox({
           data-result-state={stale ? 'stale' : result?.status}
         >
           {ready && (
-            <>
+            <div className="lf-mochi-bubble">
               <p className="lf-coach-lead">
                 <strong>
                   {result.suggestion.kind === 'review'
-                    ? questions[result.suggestion.questionId]
-                    : '可以改成：「' + result.suggestion.proposedLabel + '」'}
+                    ? '可以试着追问：' + questions[result.suggestion.questionId]
+                    : '可以试着改成：「' + result.suggestion.proposedLabel + '」'}
                 </strong>
               </p>
-              <p>{result.suggestion.reason}</p>
+              <p className="lf-coach-body">{result.suggestion.reason}</p>
               {kind === 'review' && alreadyHasOpening && (
                 <p className="lf-coach-local">
-                  你已经把「款式」勾进去了。待会儿试着先只选颜色，再选款式，对比看看清单的变化。
+                  你已经把「款式」也勾进去啦！待会儿可以试着先只选颜色，再选款式，对比看看清单怎么变化。
                 </p>
               )}
-            </>
+            </div>
           )}
           {fallback && (
-            <>
-              <p>
+            <div className="lf-mochi-bubble">
+              <p className="lf-coach-body">
                 {kind === 'review'
                   ? '两只杯子都是蓝色猫咪。除了颜色和图案，你还想问小满哪一件事？'
                   : '试试把这道题改成一句简短的问句，让同伴一眼就明白怎么选。'}
               </p>
               <small>{errorLabels[result.error]}</small>
-            </>
+            </div>
           )}
-          {pending && <p>Mochi 正在认真看你选的线索…</p>}
-          {stale && <p role="status">你刚刚改了选项。可以结合现在选好的线索再核对一次。</p>}
+          {pending && <p className="lf-coach-thinking">Mochi 正在认真看你选的线索，马上给你一个点子…</p>}
+          {stale && (
+            <p className="lf-coach-stale" role="status">
+              你刚刚调整了选项，可以再请 Mochi 看看现在的新选法。
+            </p>
+          )}
           <div className="lf-coach-tools">
             {ready && (
               <ReadAloud
@@ -485,6 +489,11 @@ export function CoachBox({
                   result.suggestion.reason
                 }
               />
+            )}
+            {(stale || ready) && !disabled && (
+              <button disabled={busy} onClick={onAsk}>
+                {busy ? 'Mochi 正在想…' : stale ? '再请 Mochi 看看新选法' : '请 Mochi 再给个思路'}
+              </button>
             )}
             {fallback && result.error === 'session-required' && (
               <button disabled={busy} onClick={onResubmit}>

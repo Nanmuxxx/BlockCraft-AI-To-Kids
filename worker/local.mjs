@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir, homedir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,6 +10,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const { values } = parseArgs({
   options: {
     public: { type: 'boolean', default: false },
+    'live-kimi': { type: 'boolean', default: false },
+    budget: { type: 'string', default: '5' },
     port: { type: 'string', default: '8791' },
     fault: { type: 'string', default: '' },
     assets: { type: 'string' },
@@ -64,11 +66,16 @@ else {
   config.assets.directory = join(temp, 'assets')
   mkdirSync(config.assets.directory)
 }
+const liveKimi = values['live-kimi']
+if (liveKimi && !process.env.MOONSHOT_API_KEY) {
+  throw Error('Pass MOONSHOT_API_KEY in the environment when using --live-kimi')
+}
 Object.assign(config.vars, {
-  ...(values.public ? {PUBLIC_CLASSROOM:'1', AI_BUDGET_CNY:'100'} : {}),
-  MODE: 'simulation',
-  ACCOUNT_KIND: 'simulation',
-  CLASS_ID: 'rehearsal',
+  ...(values.public || liveKimi ? { PUBLIC_CLASSROOM: '1', AI_BUDGET_CNY: liveKimi ? values.budget : '100' } : {}),
+  MODE: liveKimi ? 'live' : 'simulation',
+  ACCOUNT_KIND: liveKimi ? 'live' : 'simulation',
+  ...(liveKimi ? { MOONSHOT_API_KEY: process.env.MOONSHOT_API_KEY } : {}),
+  CLASS_ID: liveKimi ? 'local-live' : 'rehearsal',
   GROUP_HASHES: JSON.stringify(groups),
   SESSION_SECRET: randomBytes(36).toString('hex'),
   TEACHER_SECRET: 'classroom-simulation-operator',
@@ -78,6 +85,9 @@ Object.assign(config.vars, {
 })
 const cfg = join(temp, 'wrangler.json')
 writeFileSync(cfg, JSON.stringify(config), { mode: 0o600 })
+const cleanup = () => {
+  try { rmSync(cfg, { force: true }) } catch {}
+}
 const child = spawn(
   process.execPath,
   [
@@ -97,5 +107,5 @@ const child = spawn(
   ],
   { stdio: 'inherit', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } },
 )
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig))
-child.on('exit', (code) => (process.exitCode = code ?? 1))
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { cleanup(); child.kill(sig) })
+child.on('exit', (code) => { cleanup(); process.exitCode = code ?? 1 })
