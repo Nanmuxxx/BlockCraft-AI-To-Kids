@@ -81,48 +81,63 @@ export function StudioCoach({
       setBusy(false)
     }
   }
+  const customFields = state.spec.entities[0].fields.filter((f) => f.id.startsWith('field-'))
+  const latestCustom = customFields[customFields.length - 1]
+  const changedSinceAnswer = !!answer && answer.revision !== state.revision
   return (
     <aside className="studio-coach">
       <MochiCat className="lf-coach-cat" />
       <div>
-        <h3>问 Mochi 怎么搭</h3>
+        <h3>问问 Mochi 老师</h3>
         <p>
           {scope
-            ? '想试哪一步？我会看你手上的积木，给你一个点子。'
-            : '用老师的小组码入场，我就能看看你的搭法。'}
+            ? '搭到一半有新想法，或者拿不准下一步怎么试？喊我一声，我陪你一起看积木、找灵感。'
+            : '用老师的小组码入场后，我就能看看你的搭法。'}
         </p>
-        <button disabled={busy || !scope || !status?.available} onClick={() => void ask()}>
+        {latestCustom && (
+          <p className="studio-local-tip">
+            本机小提示：你已经把「{latestCustom.name}」放进招领台啦（这道题只保存在本机）。点「交给同伴试一试」，看看同伴填完后答案会出现在哪里。
+          </p>
+        )}
+        <button className="lf-primary" disabled={busy || !scope || !status?.available} onClick={() => void ask()}>
           {busy
-            ? 'Mochi 正在看作品…'
+            ? 'Mochi 正在认真看你的积木…'
             : answer?.status === 'degraded' || answer?.status === 'pending'
-              ? '查询这次建议'
-              : status?.mode === 'live'
-                ? '请 Kimi 看我的作品'
-                : '请模拟 Mochi 看作品'}
+              ? '再问 Mochi 一次'
+              : changedSinceAnswer
+                ? '积木改好啦，请 Mochi 再看看'
+                : answer?.status === 'ready'
+                  ? '请 Mochi 再给一个新点子'
+                  : '请 Mochi 看看我的作品'}
         </button>
         {answer && (
           <div
+            className="studio-mochi-bubble"
             role="status"
             data-source={'source' in answer ? answer.source : undefined}
             data-request-id={answer.requestId}
           >
             {answer.status === 'ready' ? (
               <>
-                <strong>Mochi 老师</strong>
-                <p>{answer.suggestion.reason}</p>
-                <small>{sourceLabels[answer.source]}</small>
+                <div className="studio-mochi-head">
+                  <strong>Mochi 老师</strong>
+                  <small>{sourceLabels[answer.source]}</small>
+                </div>
+                <p className="studio-mochi-body">{answer.suggestion.reason}</p>
               </>
             ) : answer.status === 'degraded' ? (
               <>
-                <p>我们可以先自己试一遍。把设备交给同伴，请他指出第一步想点哪里。</p>
+                <p className="studio-mochi-body">我们先自己动手试一遍：把屏幕交给同伴，看看他第一步想点哪里、在哪道题停了一下。</p>
                 <small>{errorLabels[answer.error]}</small>
               </>
             ) : answer.status === 'pending' ? (
-              '正在等待这次建议。'
+              <p className="studio-mochi-body">Mochi 正在想建议，稍等一下…</p>
             ) : (
-              '这条建议对应上一个版本。'
+              <p className="studio-mochi-body">你刚刚调整了积木，再点上面按钮就能听听 Mochi 对新搭法的看法。</p>
             )}
-            {answer.revision !== state.revision && <small>作品已改动，这条建议来自改动前。</small>}
+            {changedSinceAnswer && (
+              <small className="studio-mochi-stale">你刚刚改了积木，可以点上面按钮让 Mochi 看看新版本。</small>
+            )}
           </div>
         )}
       </div>

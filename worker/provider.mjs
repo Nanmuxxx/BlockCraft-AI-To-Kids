@@ -37,28 +37,29 @@ function choices(r) {
     }
     const reason = []
     if (mission === 'campus') {
-      if (!blocks.includes('form')) reason.push('先放一块「登记表」。想想捡到东西的同学，第一眼能告诉你什么？')
-      else if (!blocks.includes('list')) reason.push('再放一块「物品清单」，请同伴登记一件失物，看看它出现在哪里。')
-      else if (!blocks.includes('filter')) reason.push('把「线索筛选」接到清单。请同伴登记两种失物，再用一条线索找找看。')
-      else reason.push('试着登记两件颜色一样的失物。如果同伴只记得颜色，你还想给登记表加什么问题？')
+      if (!blocks.includes('form')) reason.push('先放一块「登记表」。捡到东西的同学，第一眼最容易告诉你什么？')
+      else if (!blocks.includes('list')) reason.push('再放一块「物品清单」，登记一件失物，看看它会出现在哪里。')
+      else if (!blocks.includes('filter')) reason.push('把「线索筛选」接到清单上。登记两种失物，再用一条线索找找看。')
+      else if (customFields) reason.push('你给登记表加了新问题。请同伴填一件失物，看看答案会出现在哪里。')
+      else reason.push('试着登记两件颜色一样的失物。只看颜色分不清时，你想多问哪一句？')
     } else if (!blocks.includes('list')) {
-      reason.push('我们先给失物找个展示的地方吧。拖一块「物品清单」到板上，点试用。你看见几只杯子？')
+      reason.push('先给失物找个展示位置吧。放一块「物品清单」到板上，点试用看看。')
     } else if (mission === 'intake') {
-      if (!blocks.includes('form')) reason.push('清单有啦！再拖一块「登记表」。请小禾写下“纸飞机”，提交后一起去清单里找找它。')
+      if (!blocks.includes('form')) reason.push('清单有啦！再放一块「登记表」，请小禾写下“纸飞机”试试看。')
       else {
-        reason.push('请把招领台借给小禾，让她登记一架纸飞机。看她在哪道题停了一下，你会怎样问她？')
-        if (customFields) reason.push('你给失物想了新问题！请同伴读一读，猜猜他会怎么答。让他填完，再一起看看清单。')
+        reason.push('把招领台交给小禾登记纸飞机。看看她在哪道题停了一下？')
+        if (customFields) reason.push('你加了新问题！请同伴填完看看，答案会出现在清单的哪里？')
       }
     } else if (!blocks.includes('filter')) {
-      reason.push('清单里有两只杯子！拿一块「线索筛选」接到清单前面，再点试用。你想先用哪条线索找？')
+      reason.push('清单里有两只杯子。放一块「线索筛选」接到清单，你想先用哪条线索找？')
     } else if (mission === 'unknown') {
-      if (clues.includes('color')) reason.push('小满只记得蓝色。试用时只选「蓝」，数数留下几只。你还想问她什么，才敢把杯子交给她？')
-      if (clues.includes('pattern')) reason.push('我们来当小侦探吧。只选「猫」，看看两张物品卡。它们都符合时，你会怎样跟小满说？')
-      if (!reason.length) reason.push('点「线索筛选」，把「颜色」加进去。小满只记得蓝色，试试看，这样能认出一只杯子吗？')
+      if (clues.includes('color')) reason.push('小满只记得蓝色。试用时只选「蓝」看剩几只，你还想问她什么？')
+      if (clues.includes('pattern')) reason.push('试用时只选「猫」，两只杯子都符合时，你会怎么跟小满说？')
+      if (!reason.length) reason.push('点「线索筛选」，把「颜色」加进去。只选蓝色能认出一只杯子吗？')
     } else {
-      if (clues.includes('opening')) reason.push('小满说杯盖按一下会弹开。点试用，在「款式」选「按扣」。哪只杯子留下了？你是怎么知道的？')
-      else reason.push('小满记得杯盖怎么开。点筛选积木，把「款式」加进去，再试「按扣」。你猜会剩几只？')
-      if (clues.includes('color')) reason.push('先在试用里只选「蓝」。两只杯子都在吗？听听小满说的杯盖线索，你接下来想试什么？')
+      if (clues.includes('opening')) reason.push('小满说杯盖按一下会弹开。点试用，选「按扣」看看哪只杯子留下了。')
+      else reason.push('小满记得杯盖怎么开。点筛选积木，把「款式」加进去再试试看。')
+      if (clues.includes('color')) reason.push('先在试用里只选「蓝」，两只杯子都在时，接下来你想试哪条线索？')
     }
     return {questionId:fieldIds,reason}
   }
@@ -66,24 +67,104 @@ function choices(r) {
     ? { questionId: fieldIds, reason: reasons.review }
     : { fieldId: [r.fieldId], proposedLabel: labels[r.fieldId], reason: reasons.rename }
 }
+const fieldNames = {
+  color: '颜色',
+  pattern: '图案',
+  opening: '款式（打开方式）',
+  place: '发现地点',
+}
+const blockNames = {
+  form: '登记表',
+  list: '物品清单',
+  filter: '线索筛选',
+  metric: '计数器',
+}
+const missionDescriptions = {
+  cup: '帮失主小满从两只蓝色猫咪水杯中找出她的那只（她记得杯盖按一下就会弹开）',
+  intake: '帮捡到纸飞机的小禾搭一个登记台，让同伴能登记并从清单里找到它',
+  unknown: '小满只记得杯子是蓝色的、有猫贴纸，记不清别的特征；思考线索不够时为什么还不能把杯子交还',
+  campus: '课后迁移练习：开一家校园失物招领处，把学到的方法用到雨伞、笔袋、钥匙串等多种失物上',
+}
+const normalizeReason = (text) => (typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '')
+const safeMentorReason = (text) => {
+  const clean = normalizeReason(text)
+  if (clean.length < 12 || clean.length > 180) return false
+  if (/`/.test(clean) || /https?:\/\/|www\./i.test(clean)) return false
+  if (!/[\u4e00-\u9fff]/.test(clean)) return false
+  if (/(真实姓名|真名|手机号|电话号码|家庭住址|身份证|微信号|QQ号|密码|账号)/i.test(clean)) return false
+  if (/(答案是\s*[AB]|就是\s*[AB]\s*号|直接选\s*[AB]\s*号|候选\s*B)/i.test(clean)) return false
+  return true
+}
+function describeDesign(design, selectedFields) {
+  const mission = design.mission || 'cup'
+  const placed = design.blocks.map((b) => blockNames[b] || b)
+  const missingBlocks = Object.keys(blockNames)
+    .filter((b) => !design.blocks.includes(b))
+    .map((b) => blockNames[b])
+  const clues = (design.clues || []).map((k) => fieldNames[k] || k)
+  return {
+    当前课堂任务: missionDescriptions[mission] || missionDescriptions.cup,
+    孩子已放好的积木: placed.length ? placed.join('、') : '还没有放积木',
+    积木盒里还没放的积木: missingBlocks.join('、') || '全都放好啦',
+    已接入筛选的线索: clues.length ? clues.join('、') : '还没有接入筛选线索',
+    已用到的预设线索: selectedFields.map((k) => fieldNames[k] || k).join('、') || '暂无',
+    孩子自己新设计的问题数量: design.customFields,
+    登记表当前题目数: design.formSize,
+    ...(design.formEdit
+      ? {
+          孩子委托的改表方向: {
+            add: '想给登记表多加一道有用的问题',
+            first: '想把一道最容易回答的题挪到登记表最前面',
+            last: '想把一道可以稍后再答的题挪到最后面',
+          }[design.formEdit.action],
+          可调整的候选题目: design.formEdit.candidates.map((k) => `${k}（${fieldNames[k] || k}）`),
+        }
+      : {}),
+  }
+}
 export function providerBody(r, model = 'deepseek-flash') {
+  const kimi = model === kimiModel
   const context =
     r.kind === 'review'
-      ? {
-          task: r.design?.formEdit ? '孩子主动请你帮忙修改招领登记表。在候选字段中选一个最适合委托且符合改动意图的字段，供孩子确认后执行。' : r.design ? '你是温柔耐心的猫咪导师。根据孩子选的委托、已连接的线索与已有积木，选一条能亲手试、能观察到变化的提示。' : '两只水杯都是蓝色，有猫图案。孩子选了这些特征，请比较它们，选一个值得追问的特征。',
-          ...(r.design ? { design:r.design } : {}),
-          selectedFields: r.selectedFields,
-        }
+      ? r.design
+        ? {
+            场景: r.design.formEdit
+              ? '孩子主动请你帮忙优化招领登记表。请从候选题目里选一个最符合当前任务和改表方向的 questionId，再用 Mochi 的口吻说明为什么这样改对同伴更友好，并邀请他改完后请同伴试填看看。'
+              : '孩子正在自己搭建失物招领台。请先看见并肯定他已经放好的积木或选好的线索，再用清晰易懂的小逻辑给出一个马上能动手试的建议，最后留一个温和的开放小问题激发他的好奇心。',
+            作品现状: describeDesign(r.design, r.selectedFields),
+            参考思路: choices(r).reason,
+          }
+        : {
+            场景: '水杯课堂审阅环节：桌上有两只都是蓝色、都贴着猫贴纸的水杯。孩子刚刚挑出了想记录的线索，请结合他已选的线索，肯定他的观察，再从逻辑上引导他思考还有哪项特征最能把两只相似的杯子分开。',
+            孩子已勾选的线索: r.selectedFields.map((k) => fieldNames[k] || k),
+            尚未勾选的线索: fieldIds.filter((k) => !r.selectedFields.includes(k)).map((k) => fieldNames[k] || k),
+            参考思路: choices(r).reason,
+          }
       : {
-          task: '根据同伴试用笔袋的观察，只选择一个易懂的新标签。',
-          fieldId: r.fieldId,
-          observation: r.observation,
-          intent: r.intent,
+          场景: '同伴试用后改进环节：孩子观察了同伴试用招领台时卡住的地方，想把一个字段名改得更让同伴一看就懂。请从 allowed.proposedLabel 中挑一个最贴合意图的名称，并用 Mochi 的口吻肯定他注意到了同伴的感受，说明为什么这个新问法更好懂，再鼓励他改完请同伴再试一次。',
+          要改的题目: `${r.fieldId}（${fieldNames[r.fieldId] || r.fieldId}）`,
+          同伴卡住的现象: r.observation === 'unclear-label' ? '原来的词不太好懂，同伴停下来想了一会儿' : '同伴找选项花了不少时间',
+          孩子想改的方向: r.intent === 'ask-question' ? '把名词换成一句好懂的小问题' : '改得更简短好读',
         }
+  const schemaRule =
+    r.kind === 'review'
+      ? '请输出单个 JSON 对象，且严格只包含两个键："questionId" 和 "reason"（严禁输出 fieldId、proposedLabel 或其他任何多余的键）。其中 questionId 必须严格从 allowed.questionId 中选一项。'
+      : '请输出单个 JSON 对象，且严格只包含三个键："fieldId"、"proposedLabel" 和 "reason"（严禁输出 questionId 或其他任何多余的键）。其中 fieldId 和 proposedLabel 必须严格从 allowed 对应数组中选一项。'
+  const systemPrompt = kimi
+    ? [
+        '你是 Mochi，一位温柔、耐心、善于鼓励和启发思考的小猫导师，正陪 8–12 岁的孩子一起搭建「失物招领台」。',
+        schemaRule,
+        'reason 请你亲自用 Mochi 的口吻写 2–3 句自然温暖的中文（严格控制在 50–120 字以内，单段不换行），遵循三步节奏：',
+        '1) 真诚看见并肯定孩子已经做出的具体行动（不空洞夸奖）；',
+        '2) 用孩子听得懂的因果逻辑，给出一个眼前就能动手试的小动作；',
+        '3) 结尾留 1 个温和的好奇心小问题，把发现和决定权留给孩子。',
+        '风格要求：像真人面对面轻声说话，不用软件术语，不每句加“喵”，不连续发问，绝不提前剧透隐藏答案，绝不索要任何真实个人信息。如果孩子有自己新设计的问题，你看不到题目文字，只能诚实地鼓励他请同伴试填观察效果。',
+      ].join('\n')
+    : '你是课堂助手。输出单个JSON对象。每个键的值必须是给出的allowed列表中的一项；不增加键。opening指打开方式，place指发现地点。不要猜主人或公布隐藏答案。'
   return {
     model,
     response_format: { type: 'json_object' },
-    ...(model === kimiModel
+    ...(kimi
       ? {
           reasoning_effort: 'low',
           max_completion_tokens: kimiLimits.output,
@@ -93,8 +174,7 @@ export function providerBody(r, model = 'deepseek-flash') {
     messages: [
       {
         role: 'system',
-        content:
-          '你是课堂助手。输出单个JSON对象。每个键的值必须是给出的allowed列表中的一项；不增加键。opening指打开方式，place指发现地点。不要猜主人或公布隐藏答案。',
+        content: systemPrompt,
       },
       { role: 'user', content: JSON.stringify({ ...context, allowed: choices(r) }) },
     ],
@@ -108,10 +188,15 @@ export function suggestion(r, raw) {
     return null
   }
   const allowed = choices(r)
-  return exact(output, Object.keys(allowed)) &&
-    Object.entries(allowed).every(([key, values]) => values.includes(output[key]))
-    ? { kind: r.kind, ...output }
-    : null
+  if (!exact(output, Object.keys(allowed))) return null
+  for (const [key, values] of Object.entries(allowed)) {
+    if (key === 'reason') {
+      if (!values.includes(output.reason) && !safeMentorReason(output.reason)) return null
+    } else if (!values.includes(output[key])) {
+      return null
+    }
+  }
+  return { kind: r.kind, ...output, reason: normalizeReason(output.reason) }
 }
 export function normalizedUsage(u) {
   const {

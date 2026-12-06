@@ -49,23 +49,23 @@ export async function coachFetch(
   }
 }
 export const sourceLabels = {
-  'offline-hint': '课内离线提示',
-  'live-mochi': '由 Kimi 提供建议',
-  'simulated-mochi': '模拟 Mochi · 演练',
+  'offline-hint': '本地提示',
+  'live-mochi': 'Mochi 老师（Kimi）',
+  'simulated-mochi': 'Mochi 老师',
   'class-example': '课堂示例',
 }
 export const errorLabels: Record<ErrorCode, string> = {
-  'invalid-request': '请求内容有误',
-  'session-required': '还需课堂入场码',
-  revoked: '会话已撤销',
-  'id-conflict': '请求编号冲突',
-  timeout: '等待超时',
-  'rate-limit': '请求过于频繁',
-  'budget-exhausted': '课堂额度已用完',
-  'provider-error': '服务暂时异常',
-  'invalid-output': '返回内容未通过校验',
-  unavailable: '课堂服务暂不可用',
-  'stale-revision': '项目已经改动',
+  'invalid-request': '刚刚的问题没发出去，可以再试一次',
+  'session-required': '需要重新进入课堂',
+  revoked: '这次课堂连接已经结束',
+  'id-conflict': '刚才那条请求重复了，请再点一次',
+  timeout: 'Mochi 刚才想太久了，再点一次试试',
+  'rate-limit': '问得太快啦，过几秒再喊 Mochi',
+  'budget-exhausted': '今天课堂的 Mochi 提问次数用完啦，先和同伴一起试试',
+  'provider-error': 'Mochi 暂时没连上，先和同伴动手试一试',
+  'invalid-output': 'Mochi 刚才没说清楚，可以再问一次',
+  unavailable: 'Mochi 暂时休息了，先和同伴一起动手试试',
+  'stale-revision': '你刚刚改了作品，可以再问 Mochi 一次',
 }
 
 export function validResult(request: CoachRequest, body: CoachResponse): boolean {
@@ -82,7 +82,7 @@ export function validResult(request: CoachRequest, body: CoachResponse): boolean
   if (body.status === 'degraded') return body.source === 'offline-hint' && errors.includes(body.error)
   if (body.status !== 'ready' || !['simulated-mochi', 'live-mochi'].includes(body.source)) return false
   const s = body.suggestion
-  if (!s || s.kind !== request.kind || typeof s.reason !== 'string' || !s.reason.trim() || s.reason.length > 60)
+  if (!s || s.kind !== request.kind || typeof s.reason !== 'string' || !s.reason.trim() || s.reason.length > 200)
     return false
   return s.kind === 'review'
     ? fieldIds.includes(s.questionId) && (request.kind !== 'review' || !request.design?.formEdit || request.design.formEdit.candidates.includes(s.questionId))

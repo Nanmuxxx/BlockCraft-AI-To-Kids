@@ -67,6 +67,15 @@ export function StudioInspector({
             fieldIds: [...list.fieldIds, field.id],
           })
     }
+    if (block.type === 'form' && type === 'select') {
+      for (const filterBlock of state.spec.blocks)
+        if (filterBlock.type === 'filter' && !filterBlock.fieldIds.includes(field.id))
+          commands.push({
+            type: 'configureView',
+            blockId: filterBlock.id,
+            block: { ...filterBlock, fieldIds: [...filterBlock.fieldIds, field.id] },
+          })
+    }
     if (commit(commands)) {
       setLabel('')
       setOptions('')
@@ -181,20 +190,23 @@ export function StudioInspector({
                 onChange={(e) => setLabel(e.target.value)}
               />
             </label>
-            <label>
-              怎么回答
-              <select
-                value={block.type === 'filter' ? 'select' : type}
-                onChange={(e) => setType(e.target.value as FieldSpec['type'])}
-                disabled={block.type === 'filter'}
-              >
-                <option value="text">写一句话</option>
-                <option value="select">从选项中选</option>
-                <option value="number">填数字</option>
-                <option value="boolean">是或否</option>
-                <option value="date">选日期</option>
-              </select>
-            </label>
+            {block.type === 'filter' ? (
+              <p className="studio-field-hint">筛选题会做成选项，方便同伴直接点选。</p>
+            ) : (
+              <label>
+                怎么回答
+                <select
+                  value={type}
+                  onChange={(e) => setType(e.target.value as FieldSpec['type'])}
+                >
+                  <option value="text">写一句话</option>
+                  <option value="select">从选项中选</option>
+                  <option value="number">填数字</option>
+                  <option value="boolean">是或否</option>
+                  <option value="date">选日期</option>
+                </select>
+              </label>
+            )}
             {(type === 'select' || block.type === 'filter') && (
               <label>
                 可选答案

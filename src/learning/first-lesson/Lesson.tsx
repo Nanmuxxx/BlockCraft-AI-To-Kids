@@ -319,7 +319,8 @@ function Classroom({
     if (leavingReview && stage !== 'peer' && stage !== 'blind') applyFilters(current.current.filters)
     if (stage === 'peer') applyFilters({ color: '黄', pattern: '叶' })
     if (stage === 'blind' && !current.current.activeBlindCard) applyFilters({})
-    requestAnimationFrame(() => heading.current?.focus())
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }))
   }
   function commit(commands: AppCommand[], revision = runtime.getSnapshot().revision) {
     const result = runtime.executeCommand({
@@ -349,6 +350,7 @@ function Classroom({
       selected,
       target: selected.includes(current.current.target) ? current.current.target : selected[0],
     })
+    if (current.current.stage === 'build') applyFilters({})
     return true
   }
   function runBlind(cardId: BlindId) {
@@ -405,6 +407,7 @@ function Classroom({
         kind={kind}
         entry={entry}
         revision={state.revision}
+        alreadyHasOpening={kind === 'review' && notes.selected.includes('opening')}
         disabled={
           kind === 'review' ? notes.selected.length === 0 || !notes.compare.trim() : !notes.peerQuote.trim()
         }
@@ -452,6 +455,7 @@ function Classroom({
           cardId={caseId}
           allowed={allowed}
           applied={notes.filters}
+          revealSkipped={notes.stage !== 'review'}
           onSave={() => {
             if (notes.stage === 'blind' && blindId) setPickedCard(blindId)
             patch({ activeBlindCard: null, after: '' })
@@ -579,7 +583,7 @@ function Classroom({
       <div className="lf-meta">
         <span>水杯课 · 120 分钟</span>
         <span role="status">
-          {save} · r{state.revision}
+          {save || '作品自动保存在本机'}
         </span>
       </div>
       <nav className="lf-stage-nav" aria-label="课堂阶段">
@@ -620,11 +624,16 @@ function Classroom({
         </div>
         <GroupSession status={status} firstStage={idx === 0} controls={controls} />
       </div>
-      {['predict','review','build'].includes(notes.stage) && <section className="lf-mission">
-        <h2>{notes.stage==='predict'?'失主来领杯子了，你会怎么帮他？':notes.stage==='review'?'两只都是蓝色，还能问什么？':'轮到你设计招领工具了'}</h2>
-        <p>{notes.stage==='predict'?'先观察杯子，和同伴各说一个判断；也可以直接动手，做一个同伴能用的招领台。':notes.stage==='review'?'选出你希望失主回答的线索，可以全选。请 Mochi 看看你的选法，或直接去搭作品。':'从积木盒选功能、拖到画布上，给表单设计自己的问题。做好后交给同伴找一次杯子。'}</p>
-        <button className="lf-primary" onClick={()=>openStudio(true)}>自由搭建我的招领台 →</button>
-      </section>}
+      {notes.stage === 'build' && (
+        <section className="lf-studio-switch" aria-label="切换搭建方式">
+          <p>
+            <strong>想自己拖积木、设计新问题？</strong> 可以切换到自由搭建台，亲手拼出登记表、清单和筛选。
+          </p>
+          <button className="lf-secondary-btn" onClick={() => openStudio(true)}>
+            切换到自由搭建台 →
+          </button>
+        </section>
+      )}
       {notes.stage === 'predict' && (
         <>
           <div className="lf-opening">
@@ -653,9 +662,13 @@ function Classroom({
             </div>
             <CupCounter />
           </div>
-          <p>一位做失主，一位做调查员。先问颜色，再试一个自己设计的问题。</p>
-          {note('你们想追问什么？为什么？', 'compare')}
-          {next('选择登记特征', !!notes.compare.trim())}
+          <div className="lf-roleplay-card">
+            <p>
+              <strong>两人演一演：</strong>一位当失主小满，一位当招领员。先问颜色，再试一个你自己想出的问题，看能不能把两只杯子分开。
+            </p>
+          </div>
+          {note('你们想多问小满哪一句话？为什么？', 'compare')}
+          {next('选出要登记的线索', !!notes.compare.trim())}
         </>
       )}
       {notes.stage === 'review' && (
@@ -703,8 +716,8 @@ function Classroom({
             ))}
           </div>
           <FieldPicker fields={fields} selected={notes.selected} onChange={updateSelected} />
-          <button disabled={notes.selected.length === 0 || notes.configured} onClick={() => configure()}>
-            {notes.configured ? '三块积木已连接' : '连接表单、筛选和清单'}
+          <button className={notes.configured ? '' : 'lf-primary'} disabled={notes.selected.length === 0 || notes.configured} onClick={() => configure()}>
+            {notes.configured ? '✓ 登记表、筛选和清单已连好' : '拼好三块积木（登记表 + 筛选 + 清单）'}
           </button>
           {notes.configured && (
             <>

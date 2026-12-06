@@ -3,8 +3,6 @@ import { CupChallenge } from './CupChallenge'
 import { StudioJournal } from './StudioJourney'
 import { StudioFormAssistant } from './StudioFormAssistant'
 import { type StudioPhase } from './workbook'
-import { steps } from './Parts'
-import { stages } from './contract'
 import { StudioEditor } from './StudioEditor'
 import { createAppRuntime } from '../../model/appRuntime'
 import type { AppCommand, ProjectState } from '../../model/appSpec'
@@ -78,28 +76,30 @@ export function FreeStudio({ id, initial, save, scope, status, mission, chooseMi
     )
   })
   const cue = !lists.length
-    ? '先拿一块「物品清单」。同伴打开它，就能看见招领处的两只杯子。'
+    ? forms.length
+      ? '登记表放好啦！再放一块「物品清单」，给登记好的物品找个展示位置。'
+      : '先放一块「物品清单」。同伴打开它，就能看见招领处的两只杯子。'
     : mission === 'intake'
       ? !forms.length
-        ? '再拿一块「登记表」。想想小禾拾到飞机时，最容易回答什么问题？'
-        : '点登记表可以改问题。准备好后，点「让同伴试用」，登记纸飞机，再找找它出现在哪里。'
+        ? '再放一块「登记表」。想想小禾捡到飞机时，最容易回答什么问题？'
+        : '点登记表可以改问题。准备好后，点「交给同伴试一试」，登记纸飞机并看看它出现在哪里。'
       : !lists.some((l) => connected(l.id).length)
-        ? '拿一块「线索筛选」，拼到清单前面。同伴先选线索，再看还剩几只杯子。'
+        ? '放一块「线索筛选」，拼到清单前面。同伴就能按线索缩小候选。'
         : mission === 'cup' &&
             !filters.some(
               (f) => f.fieldIds.includes('opening') && lists.some((l) => f.targetBlockIds.includes(l.id)),
             )
-          ? '点线索筛选，把「款式」加到筛选问题里。小满记得杯盖怎样打开，这条线索可能帮得上忙。'
+          ? '点「线索筛选」，把「款式」加进筛选问题里。小满记得杯盖怎么打开，这条线索可能帮得上忙。'
           : mission === 'unknown' &&
               !filters.some(
                 (f) =>
                   f.fieldIds.some((k) => k === 'color' || k === 'pattern') &&
                   lists.some((l) => f.targetBlockIds.includes(l.id)),
               )
-            ? '点线索筛选，把「颜色」或「图案」加进去，小满还记得这两件事。'
+            ? '点「线索筛选」，把「颜色」或「图案」加进去，小满还记得这两件事。'
             : mission === 'cup'
-              ? '去「让同伴试用」，先选蓝色，再试试杯盖的打开方式。哪一步让你认出了它？'
-              : '去「让同伴试用」，只选蓝色或猫图案。数一数，还有几只杯子可能是小满的？'
+              ? '点「交给同伴试一试」，先选蓝色，再试试杯盖的打开方式，看看哪只杯子留下。'
+              : '点「交给同伴试一试」，只选蓝色或猫图案。数一数，还有几只杯子可能是小满的？'
   const trialCue =
     mission === 'intake'
       ? forms.length && lists.length
@@ -165,23 +165,56 @@ export function FreeStudio({ id, initial, save, scope, status, mission, chooseMi
   return (
     <>
       {phase==='build' && <StudioEntry mission={mission} chooseMission={chooseMission} entry={entry} hasWork={blocks.length>0}/>}
-      <section className={"studio studio-workspace"+(phase==='build' ? '' : ' studio-later')} id="studio-work" tabIndex={-1} aria-label="自由搭建台">
+      <section
+        className={"studio studio-workspace" + (phase === 'build' ? '' : ' studio-later')}
+        data-mode={run ? 'tryout' : 'build'}
+        id="studio-work"
+        tabIndex={-1}
+        aria-label={run ? '同伴试用招领台' : '我的搭建台'}
+      >
       <div className="wrap studio-work-inner">
+      <div className="studio-mode-banner" data-mode={run ? 'tryout' : 'build'}>
+        <span className="studio-mode-pill">
+          {run ? '同伴在试用' : '我在搭建'}
+        </span>
+        <span>
+          {run
+            ? '现在把屏幕交给同伴，像真实失主一样填表或找东西。'
+            : '点积木或拖动拼接，随时可以切换给同伴试用。'}
+        </span>
+      </div>
       <div className="studio-tools">
-        <h2>{phase==='build' ? (run ? '同伴试用' : '我的搭建台') : phase==='peer' ? '请同伴试试你的招领台' : steps[stages.indexOf(phase)][2]}</h2>
-        {forms.length>0 && <button className="studio-call" onClick={()=>{
-          setRun(false)
-          requestAnimationFrame(()=>{const input=document.getElementById('studio-ask-mochi');input?.focus({preventScroll:true});input?.scrollIntoView({block:'center'})})
-        }}>喊 Mochi 改表单</button>}
+        <h2>{run ? '同伴试用招领台' : phase === 'revise' ? '改一处，再试一次' : '我的搭建台'}</h2>
+        {!run && forms.length > 0 && (
+          <button
+            className="studio-call"
+            onClick={() => {
+              requestAnimationFrame(() => {
+                const input = document.getElementById('studio-ask-mochi')
+                input?.focus({ preventScroll: true })
+                input?.scrollIntoView({ block: 'center' })
+              })
+            }}
+          >
+            请 Mochi 改表单
+          </button>
+        )}
         <button
-          className="lf-primary"
+          className={run ? 'studio-back-build' : 'lf-primary'}
           onClick={toggleTrial}
           disabled={!run && !blocks.length}
         >
-          {run ? '回到搭建' : '让同伴试用 →'}
+          {run ? '← 回到搭建台修改' : phase === 'revise' ? '交给同伴再试一次 →' : '交给同伴试一试 →'}
         </button>
       </div>
-      {!run && <p className="studio-next"><b>下一步</b> {phase==='revise' ? '看看同伴刚才的留言，选一块积木改一处，再让他试一次。' : cue}</p>}
+      {!run && (
+        <p className="studio-next">
+          <b>眼前任务</b>{' '}
+          {phase === 'revise'
+            ? '看看下面同伴的留言，挑一块积木改一处，改完点右上角「交给同伴再试一次」。'
+            : cue}
+        </p>
+      )}
       {run ? (
         <>
           {!blocks.length && <p>这里还是空的。点「回到搭建」，先放一块你想让同伴试的积木。</p>}
@@ -203,7 +236,7 @@ export function FreeStudio({ id, initial, save, scope, status, mission, chooseMi
                 <section className="renderer-block studio-results" key={b.id} aria-label={b.name}>
                   <h2>{b.name}</h2>
                   <p role="status">清单里有 {rows.length} 件符合线索的失物。</p>
-                  {rows.length === 0 && <p>试着清除一条线索，看看哪些失物会回来。</p>}
+                  {rows.length === 0 && <p>清单空了。哪条线索是你最有把握的？先留着它，把另一条拿掉试试。</p>}
                   <ul>
                     {rows.map((row) => (
                       <li key={row.id}>

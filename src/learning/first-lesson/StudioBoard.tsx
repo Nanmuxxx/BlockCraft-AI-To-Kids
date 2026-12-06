@@ -258,7 +258,7 @@ export function StudioBoard({ state, selected, select, commit, tell }: Props) {
     <div className="studio-grid">
       <section className="studio-palette">
         <h3>积木盒</h3>
-        <p>拿一块，拖到拼搭板。</p>
+        <p>点一下放上板，或直接拖到拼搭板。</p>
         {(Object.keys(toolbox) as Brick[]).map((k) => (
           <div className="studio-supply" key={k}>
             <button

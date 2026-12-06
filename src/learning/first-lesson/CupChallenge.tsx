@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { MochiCat } from '../../components/MochiCat'
 import { visibleRecords, type InteractionState } from '../../model/appInteractions'
 import type { ProjectState } from '../../model/appSpec'
 import { CupSprite } from './CupCounter'
@@ -74,9 +73,9 @@ export function CupChallenge({
       <div className="wrap studio-work-inner">
         <h1 id="cup-task">帮小满找回水杯</h1>
         <div className="cup-case-note">
-          <MochiCat className="lf-coach-cat" />
+          <span className="cup-speaker-badge" aria-hidden="true">小满</span>
           <div>
-            <strong>小满说</strong>
+            <strong>失主小满说</strong>
             <p>“我的杯子是蓝色的，上面贴着一只猫。”</p>
           </div>
         </div>

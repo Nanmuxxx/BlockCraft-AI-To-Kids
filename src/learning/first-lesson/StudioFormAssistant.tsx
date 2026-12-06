@@ -259,11 +259,7 @@ export function StudioFormAssistant({
             </button>
             {scope && status?.available && (
               <button disabled={busy} onClick={() => void askKimi()}>
-                {busy
-                  ? '正在想新问法…'
-                  : status.mode === 'live'
-                    ? '让 Kimi 帮我出改法'
-                    : '让模拟 Mochi 帮我出改法'}
+                {busy ? 'Mochi 正在想改法…' : '请 Mochi 帮我想改法'}
               </button>
             )}
           </div>
@@ -283,11 +279,11 @@ export function StudioFormAssistant({
                     if (commit(draft.commands)) {
                       preview(null)
                       remember(state.revision + 1)
-                      say('改好了！点「让同伴试用」看看。')
+                      say('改好啦！点「交给同伴试一试」看看效果。')
                     }
                   }}
                 >
-                  应用到{form.name}
+                  改到「{form.name}」里
                 </button>
               )}
               <button onClick={() => preview(null)}>取消</button>

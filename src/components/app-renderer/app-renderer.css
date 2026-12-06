@@ -12,6 +12,8 @@
 .renderer-editor { display: grid; gap: 14px; margin-top: 16px; }
 .renderer-editor label { display: grid; gap: 6px; }
 .renderer-editor input, .renderer-editor select { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; border: 1px solid #b8cabc; border-radius: 6px; font: inherit; background: white; color: #24342c; }
+.renderer-editor select { appearance: none; -webkit-appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2324342c' d='M1.4 0L6 4.6 10.6 0 12 1.4l-6 6-6-6z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 12px 8px; }
+.renderer-filter-note { margin: 0; font-size: 0.9rem; color: #4c5e53; }
 .renderer-demo :focus-visible { outline: 3px solid #aa7532; outline-offset: 3px; }
 .renderer-editor [role=alert], .renderer-block > [role=alert] { color: #ae2424; }
 .renderer-table { overflow-x: auto; margin-top: 16px; }
