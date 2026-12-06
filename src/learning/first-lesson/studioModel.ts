@@ -64,25 +64,38 @@ export function newBrick(kind: Brick, state: ProjectState, before?: string) {
   const id = kind + '-' + crypto.randomUUID()
   if (kind === 'filter') {
     const outputs = state.spec.blocks.filter((b) => b.type === 'list' || b.type === 'metric')
-    let target = outputs.find(b => b.id === before)?.id ?? outputs[0]?.id
-    if (!target) {
-      target = 'list-' + crypto.randomUUID()
-      add({ type: 'list', id: target, name: toolbox.list[0], fieldIds: display })
+    let targetIds = outputs.map((b) => b.id)
+    let anchor = outputs.find((b) => b.id === before)?.id ?? outputs[0]?.id
+    if (!anchor) {
+      anchor = 'list-' + crypto.randomUUID()
+      add({ type: 'list', id: anchor, name: toolbox.list[0], fieldIds: display })
+      targetIds = [anchor]
     }
     add({
       type: kind,
       id,
       name: toolbox[kind][0],
       fieldIds: fields.filter((f) => f.type === 'select').map((f) => f.id),
-      targetBlockIds: [target],
+      targetBlockIds: targetIds,
     })
-    commands.push({ type: 'reorderBlocks', blockIds: moved(ids, id, before ?? target) })
+    commands.push({ type: 'reorderBlocks', blockIds: moved(ids, id, before ?? anchor) })
   } else {
     add(
       kind === 'metric'
         ? { type: kind, id, name: toolbox[kind][0], aggregation: 'count' }
         : { type: kind, id, name: toolbox[kind][0], fieldIds: display },
     )
+    if (kind === 'metric' || kind === 'list') {
+      for (const existing of state.spec.blocks) {
+        if (existing.type === 'filter' && !existing.targetBlockIds.includes(id)) {
+          commands.push({
+            type: 'configureView',
+            blockId: existing.id,
+            block: { ...existing, targetBlockIds: [...existing.targetBlockIds, id] },
+          })
+        }
+      }
+    }
     if (before) commands.push({ type: 'reorderBlocks', blockIds: moved(ids, id, before) })
   }
   return { commands, id }

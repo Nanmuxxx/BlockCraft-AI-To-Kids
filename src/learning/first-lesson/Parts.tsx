@@ -40,25 +40,42 @@ export function Library() {
       <CourseTop />
       <main id="course-list" className="lf-library">
         <p className="lf-kicker">BLOCKCRAFT · 学习工坊</p>
-        <h1>选择体验课</h1>
+        <h1>今天想搭什么？</h1>
         <article className="lf-feature">
           <div>
             <p className="lf-kicker">正式体验课 · 120 分钟</p>
             <h2>两只一模一样的水杯</h2>
-            <p>和同伴做一座招领台，用线索找出该核对的物品。</p>
-            <a className="lf-primary" href="/?edition=learn&lesson=lost-found-v1&mode=studio">开始自由搭建 →</a>
-            <a href="/?edition=learn&lesson=lost-found-v1">
-              进入水杯课 →
-            </a>
+            <p>和同伴一起帮小满找回水杯，亲手搭出一座能登记、能筛选、还能不断改进的失物招领台。</p>
+            <div className="lf-feature-actions">
+              <a className="lf-primary" href="/?edition=learn&lesson=lost-found-v1">
+                进入水杯课堂 →
+              </a>
+              <a className="lf-secondary-link" href="/?edition=learn&lesson=lost-found-v1&mode=studio">
+                直接打开自由搭建台
+              </a>
+            </div>
           </div>
           <CupCounter />
         </article>
+        <article className="lf-campus-card">
+          <div>
+            <p className="lf-kicker">课后迁移练习 · 自由搭建</p>
+            <h2>开一家校园失物招领处</h2>
+            <p>把水杯换成黑伞、笔袋或钥匙串，自己设计新问题，看看同一座招领台能不能帮到更多同学。</p>
+          </div>
+          <a className="lf-secondary-link" href="/?edition=learn&lesson=lost-found-v1&practice=choose">
+            去搭校园招领处 →
+          </a>
+        </article>
         <article className="lf-old">
           <div>
-            <small>45 分钟</small>
+            <small>45 分钟 · 入门体验</small>
             <h2>我的零花钱记录 App</h2>
+            <p className="lf-old-desc">用表单、清单和统计积木，记下每一笔零花钱。</p>
           </div>
-          <a href="/?edition=learn&lesson=pocket-money-v1">打开零花钱课 →</a>
+          <a className="lf-secondary-link" href="/?edition=learn&lesson=pocket-money-v1">
+            打开零花钱课 →
+          </a>
         </article>
       </main>
     </div>
@@ -103,8 +120,8 @@ export function GroupSession({
     [error, setError] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const { session } = controls
-  if (session?.publicClassroom) return <section className="lf-session" aria-label="课堂入场">
-    <strong>公开课堂</strong><p>直接搭建，遇到问题可以请 Mochi 帮忙。</p>
+  if (session?.publicClassroom) return <section className="lf-session lf-session--public" aria-label="课堂状态">
+    <strong>公开课堂</strong><span>免组号 · 可直接请 Mochi 帮忙</span>
   </section>
   const joined = !!session?.joined
   const showForm = editing || (firstStage && !joined)
@@ -266,7 +283,12 @@ export function Predictions({
     >
       <div className="lf-prediction-title">
         <h2>两人各自作答</h2>
-        <span>每人选一项，写一句理由。两项都必填。</span>
+        <span>每人选一个判断，再写一句理由。</span>
+        <strong className="lf-progress-pill" role="status">
+          {attempted && missing.length
+            ? '还差 ' + missing.length + ' 项'
+            : '已填 ' + (4 - missing.length) + ' / 4 项'}
+        </strong>
       </div>
       <div className="lf-pair">
         {predictors.map(({ vote, reason }, i) => (
@@ -300,6 +322,7 @@ export function Predictions({
               rows={2}
               required
               maxLength={500}
+              placeholder={i === 0 ? '比如：两只都是蓝色猫咪杯，我还分不清哪只是小满的' : '比如：我觉得只看颜色和贴纸还不够，还要再问一句'}
               value={notes[reason]}
               aria-invalid={attempted && !notes[reason].trim()}
               aria-describedby={attempted && !notes[reason].trim() ? reason + '-missing' : undefined}
@@ -315,13 +338,13 @@ export function Predictions({
       </div>
       <div className="lf-prediction-submit">
         <button type="submit" className="lf-primary">
-          提交初判，看课堂示例 →
+          提交两人判断，看 Mochi 怎么猜 →
         </button>
-        <span role="status">
-          {attempted && missing.length
-            ? '还需填写：' + missing.map((f) => f.label).join('、')
-            : '已填写 ' + (4 - missing.length) + ' / 4 项'}
-        </span>
+        {attempted && missing.length > 0 && (
+          <span role="alert" className="lf-field-error-inline">
+            还需填写：{missing.map((f) => f.label).join('、')}
+          </span>
+        )}
       </div>
     </form>
   )
@@ -389,6 +412,7 @@ export function CoachBox({
   onResubmit,
   disabled,
   busy,
+  alreadyHasOpening = false,
 }: {
   contextChanged: boolean
   kind: CoachRequest['kind']
@@ -399,6 +423,7 @@ export function CoachBox({
   onResubmit: () => void
   disabled: boolean
   busy: boolean
+  alreadyHasOpening?: boolean
 }) {
   const result = entry?.result,
     stale = !!entry && (entry.request.revision !== revision || contextChanged)
@@ -409,8 +434,8 @@ export function CoachBox({
     <div className="lf-coach">
       <h3 className="lf-coach-label"><MochiCat className="lf-coach-cat" />Mochi 的建议</h3>
       {!entry && (
-        <button disabled={disabled || busy} onClick={onAsk}>
-          {kind === 'review' ? '请 Mochi 检查我选的线索' : '请 Mochi 建议新标签'}
+        <button className="lf-primary" disabled={disabled || busy} onClick={onAsk}>
+          {kind === 'review' ? '请 Mochi 看看我选的线索' : '请 Mochi 帮我想个更好懂的名字'}
         </button>
       )}
       {entry && (
@@ -422,55 +447,60 @@ export function CoachBox({
         >
           {ready && (
             <>
-              <small>{sourceLabels[result.source]}</small>
-              <p>
+              <p className="lf-coach-lead">
                 <strong>
                   {result.suggestion.kind === 'review'
                     ? questions[result.suggestion.questionId]
-                    : result.suggestion.proposedLabel}
+                    : '可以改成：「' + result.suggestion.proposedLabel + '」'}
                 </strong>
               </p>
               <p>{result.suggestion.reason}</p>
+              {kind === 'review' && alreadyHasOpening && (
+                <p className="lf-coach-local">
+                  你已经把「款式」勾进去了。待会儿试着先只选颜色，再选款式，对比看看清单的变化。
+                </p>
+              )}
             </>
           )}
           {fallback && (
             <>
-              <small>
-                {sourceLabels[result.source]} · {errorLabels[result.error]}
-              </small>
               <p>
-                {kind === 'review' ? '颜色和图案相同时，还能问哪项特征？' : '试着把字段名换成同伴读得懂的短问题。'}
+                {kind === 'review'
+                  ? '两只杯子都是蓝色猫咪。除了颜色和图案，你还想问小满哪一件事？'
+                  : '试试把这道题改成一句简短的问句，让同伴一眼就明白怎么选。'}
               </p>
+              <small>{errorLabels[result.error]}</small>
             </>
           )}
-          {pending && <p>正在等候这条建议。</p>}
-          {stale && <p role="status">这条建议对应先前的作品或选项。请结合当前条件重新核对。</p>}
-          {ready && (
-            <ReadAloud
-              text={
-                (result.suggestion.kind === 'review'
-                  ? questions[result.suggestion.questionId]
-                  : result.suggestion.proposedLabel) +
-                '。' +
-                result.suggestion.reason
-              }
-            />
-          )}
-          <details>
-            <summary>查看请求记录</summary>
+          {pending && <p>Mochi 正在认真看你选的线索…</p>}
+          {stale && <p role="status">你刚刚改了选项。可以结合现在选好的线索再核对一次。</p>}
+          <div className="lf-coach-tools">
+            {ready && (
+              <ReadAloud
+                text={
+                  (result.suggestion.kind === 'review'
+                    ? questions[result.suggestion.questionId]
+                    : result.suggestion.proposedLabel) +
+                  '。' +
+                  result.suggestion.reason
+                }
+              />
+            )}
+            {fallback && result.error === 'session-required' && (
+              <button disabled={busy} onClick={onResubmit}>
+                重新发送给 Mochi
+              </button>
+            )}
+            {(pending || fallback) && (
+              <button disabled={busy} onClick={onLookup}>
+                再问一次
+              </button>
+            )}
+          </div>
+          <details className="lf-coach-meta">
+            <summary>建议来源与记录（{ready || fallback ? sourceLabels[result.source] : '等待中'}）</summary>
             <code>{entry.request.requestId}</code>
-            <p>请求时作品版本 r{entry.request.revision}</p>
           </details>
-          {fallback && result.error === 'session-required' && (
-            <button disabled={busy} onClick={onResubmit}>
-              入场后提交原请求
-            </button>
-          )}
-          {(pending || fallback) && (
-            <button disabled={busy} onClick={onLookup}>
-              查询原请求
-            </button>
-          )}
         </div>
       )}
     </div>
@@ -541,7 +571,7 @@ export function Candidates({
                 onChange(next)
               }}
             >
-              清除打开方式条件
+              清除「{fields.find((f) => f.id === 'opening')?.name ?? '款式'}」条件
             </button>
           )}
         </div>
@@ -562,7 +592,7 @@ export function Candidates({
             </li>
           ))}
         </ul>
-        {!rows.length && <p>暂时没有相符的记录。可以清除一项条件，或向失主补问。</p>}
+        {!rows.length && <p>清单空了。哪条线索是你最有把握的？先留着它，把另一条拿掉试试。</p>}
       </div>
     </section>
   )

@@ -37,28 +37,29 @@ function choices(r) {
     }
     const reason = []
     if (mission === 'campus') {
-      if (!blocks.includes('form')) reason.push('先放一块「登记表」。想想捡到东西的同学，第一眼能告诉你什么？')
-      else if (!blocks.includes('list')) reason.push('再放一块「物品清单」，请同伴登记一件失物，看看它出现在哪里。')
-      else if (!blocks.includes('filter')) reason.push('把「线索筛选」接到清单。请同伴登记两种失物，再用一条线索找找看。')
-      else reason.push('试着登记两件颜色一样的失物。如果同伴只记得颜色，你还想给登记表加什么问题？')
+      if (!blocks.includes('form')) reason.push('先放一块「登记表」。捡到东西的同学，第一眼最容易告诉你什么？')
+      else if (!blocks.includes('list')) reason.push('再放一块「物品清单」，登记一件失物，看看它会出现在哪里。')
+      else if (!blocks.includes('filter')) reason.push('把「线索筛选」接到清单上。登记两种失物，再用一条线索找找看。')
+      else if (customFields) reason.push('你给登记表加了新问题。请同伴填一件失物，看看答案会出现在哪里。')
+      else reason.push('试着登记两件颜色一样的失物。只看颜色分不清时，你想多问哪一句？')
     } else if (!blocks.includes('list')) {
-      reason.push('我们先给失物找个展示的地方吧。拖一块「物品清单」到板上，点试用。你看见几只杯子？')
+      reason.push('先给失物找个展示位置吧。放一块「物品清单」到板上，点试用看看。')
     } else if (mission === 'intake') {
-      if (!blocks.includes('form')) reason.push('清单有啦！再拖一块「登记表」。请小禾写下“纸飞机”，提交后一起去清单里找找它。')
+      if (!blocks.includes('form')) reason.push('清单有啦！再放一块「登记表」，请小禾写下“纸飞机”试试看。')
       else {
-        reason.push('请把招领台借给小禾，让她登记一架纸飞机。看她在哪道题停了一下，你会怎样问她？')
-        if (customFields) reason.push('你给失物想了新问题！请同伴读一读，猜猜他会怎么答。让他填完，再一起看看清单。')
+        reason.push('把招领台交给小禾登记纸飞机。看看她在哪道题停了一下？')
+        if (customFields) reason.push('你加了新问题！请同伴填完看看，答案会出现在清单的哪里？')
       }
     } else if (!blocks.includes('filter')) {
-      reason.push('清单里有两只杯子！拿一块「线索筛选」接到清单前面，再点试用。你想先用哪条线索找？')
+      reason.push('清单里有两只杯子。放一块「线索筛选」接到清单，你想先用哪条线索找？')
     } else if (mission === 'unknown') {
-      if (clues.includes('color')) reason.push('小满只记得蓝色。试用时只选「蓝」，数数留下几只。你还想问她什么，才敢把杯子交给她？')
-      if (clues.includes('pattern')) reason.push('我们来当小侦探吧。只选「猫」，看看两张物品卡。它们都符合时，你会怎样跟小满说？')
-      if (!reason.length) reason.push('点「线索筛选」，把「颜色」加进去。小满只记得蓝色，试试看，这样能认出一只杯子吗？')
+      if (clues.includes('color')) reason.push('小满只记得蓝色。试用时只选「蓝」看剩几只，你还想问她什么？')
+      if (clues.includes('pattern')) reason.push('试用时只选「猫」，两只杯子都符合时，你会怎么跟小满说？')
+      if (!reason.length) reason.push('点「线索筛选」，把「颜色」加进去。只选蓝色能认出一只杯子吗？')
     } else {
-      if (clues.includes('opening')) reason.push('小满说杯盖按一下会弹开。点试用，在「款式」选「按扣」。哪只杯子留下了？你是怎么知道的？')
-      else reason.push('小满记得杯盖怎么开。点筛选积木，把「款式」加进去，再试「按扣」。你猜会剩几只？')
-      if (clues.includes('color')) reason.push('先在试用里只选「蓝」。两只杯子都在吗？听听小满说的杯盖线索，你接下来想试什么？')
+      if (clues.includes('opening')) reason.push('小满说杯盖按一下会弹开。点试用，选「按扣」看看哪只杯子留下了。')
+      else reason.push('小满记得杯盖怎么开。点筛选积木，把「款式」加进去再试试看。')
+      if (clues.includes('color')) reason.push('先在试用里只选「蓝」，两只杯子都在时，接下来你想试哪条线索？')
     }
     return {questionId:fieldIds,reason}
   }

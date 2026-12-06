@@ -16,27 +16,27 @@ import './campus.css'
 const items = {
   umbrella: {
     name: '雨伞',
-    clue: '两把伞都是黑色，伞柄也一样吗？',
-    prompt: '伞柄是什么形状？',
-    demo: '一把是弯柄，一把是直柄。',
+    clue: '两把伞都是黑色的，只写“黑伞”还分不清。你会多问哪一句？',
+    demo: '先试着登记两把相似的黑伞，再自己想一道能把它们分开的问题。',
+    inspiration: '比如：伞柄是什么形状？（弯柄 / 直柄）',
   },
   pouch: {
     name: '笔袋',
-    clue: '两只笔袋颜色一样，从哪里还能认出来？',
-    prompt: '拉链上挂着什么？',
-    demo: '一只挂着星星，一只挂着铃铛。',
+    clue: '两只笔袋颜色差不多，怎么让失主一眼认出自己的？',
+    demo: '试着用同一座招领台登记一只笔袋；不适合笔袋的问题可以留空。',
+    inspiration: '比如：拉链上挂着什么？（星星 / 铃铛）',
   },
   keys: {
     name: '钥匙串',
-    clue: '两串钥匙差不多，挂件能帮上忙吗？',
-    prompt: '钥匙扣是什么样的？',
-    demo: '一串挂着小鱼，一串挂着叶子。',
+    clue: '两串钥匙看起来很像，记下什么细节才不会拿错？',
+    demo: '试试登记两串不同的钥匙，看看哪条线索最容易帮失主认出来。',
+    inspiration: '比如：钥匙扣是什么样的？（小鱼 / 叶子）',
   },
   own: {
     name: '自选失物',
     clue: '看看教室，选一件你愿意帮同学找回的东西。',
-    prompt: '它有什么特别的记号？',
-    demo: '想两件看起来相似的东西，找出一个不同点。',
+    demo: '想两件看起来相似的东西，自己设计一道能区分它们的问题。',
+    inspiration: '比如：它有什么特别的记号？',
   },
 } as const
 type Item = keyof typeof items
@@ -68,9 +68,9 @@ function Sprite({ item }: { item: Item }) {
             fill={ink}
             d="M23 3h3v3h6v3h5v4h4v5h3v6h-8v-2h-6v2h-4v9h-2v3h-7v-2h-3v-6h4v4h4V24h-6v-2h-6v2H4v-6h3v-5h4V9h5V6h7z"
           />
-          <path fill="#df693b" d="M7 19h3v-5h4v-3h5V9h13v3h5v5h4v4h-6v-2h-7v2h-9v-2h-7v2H7z" />
-          <path fill="#ffae68" d="M16 18v-4h4v-4h5v3h-2v6h-7z" />
-          <path fill="#ffe2ad" d="M12 15h4v3h-4z" />
+          <path fill="#3a4252" d="M7 19h3v-5h4v-3h5V9h13v3h5v5h4v4h-6v-2h-7v2h-9v-2h-7v2H7z" />
+          <path fill="#5a657b" d="M16 18v-4h4v-4h5v3h-2v6h-7z" />
+          <path fill="#8e9bb2" d="M12 15h4v3h-4z" />
         </>
       ) : item === 'pouch' ? (
         <>
@@ -236,7 +236,7 @@ function CampusWorkshop({
       }),
     [runtime, archive],
   )
-  const { name, prompt, demo } = items[item]
+  const { name, demo, inspiration } = items[item]
   const blocks = state.spec.blocks,
     records = state.records.lostItems
   const form = blocks.some((b) => b.type === 'form'),
@@ -271,30 +271,35 @@ function CampusWorkshop({
     }
   }
   const cue = !form
-    ? '从积木盒拿一块「登记表」，让捡到东西的人有地方写。'
-    : !ownQuestion
-      ? '点「登记表」，在「字段名称」写下你想问的问题，再点「添加到登记表」。想让同伴按答案找，可以用「从选项中选」。'
-      : !lists.length
-        ? '加一块「物品清单」，登记好的失物会出现在这里。'
-        : !linked
-          ? '把「线索筛选」接到清单，让同伴看看自己的线索能找到哪件失物。'
-          : '点「打开招领台」，交给同伴登记。想换问题或顺序，随时可以回来改。'
+    ? '先从积木盒放一块「登记表」，让捡到东西的同学有地方写。'
+    : !lists.length
+      ? '登记表放好啦！再放一块「物品清单」，给登记好的失物找个展示位置。'
+      : !linked
+        ? '再把「线索筛选」拼到清单上，同伴就能用线索缩小范围。'
+        : !ownQuestion
+          ? '点一下「登记表」，在「字段名称」写下你自己想问的问题。想按答案筛选，选「从选项中选」。'
+          : '招领台搭好啦！点「交给同伴试一试」，先登记两件相似的失物，再用线索筛一筛。'
   const trialCue =
     !form || !linked
-      ? '可以先试试现有的积木。回到搭建，加上登记表、清单和线索筛选，就能从登记走到查找。'
+      ? '可以先试试现在的积木；回到搭建台补齐登记表、清单和线索筛选，就能完整走通登记和查找。'
       : !records.length
-        ? '扮演拾到东西的同学，登记第一件失物，看看它有没有出现在清单里。'
-        : !varied
-          ? '换一位同伴，登记另一种失物。试试同一张表能不能把它说清楚。'
-          : matched
-            ? '清单里只剩一件了！请失主再说一个小细节，核对后再交还。'
-            : candidateCounts.includes(0)
-              ? '这组线索没有找到失物。问问失主哪一条记得最准，清除其他线索，再看一次。'
-              : '让同伴扮演失主，只告诉你一条线索。试试筛选，看看还有几件可能。'
+        ? `先扮演捡到东西的同学，登记第一件${item === 'own' ? '失物' : name}，看看它出现在清单的哪里。`
+        : records.length === 1
+          ? `再登记第二件相似的${item === 'own' ? '失物' : name}，看看你设计的问题能不能把两件分开。`
+          : candidateCounts.includes(0)
+            ? '清单空了。哪条线索是你最有把握的？先留着它，把另一条拿掉试试。'
+            : !varied
+              ? '试着用你加的问题筛一筛！接着可以点左上角「换一件失物练手」，用同一座招领台登记另一种失物，看看不适合的问题能不能留空。'
+              : matched
+                ? '清单里只剩一件了！你的招领台已经能同时服务多种失物。记得请失主再说一个小细节，核对后再交还。'
+                : '现在招领台里已经有好几种失物啦！请同伴扮演失主，只给一条线索，试试筛选看剩几件。'
   return (
-    <section className="wrap studio studio-workspace studio-work-inner campus-workshop">
+    <section
+      className="wrap studio studio-workspace studio-work-inner campus-workshop"
+      data-mode={run ? 'tryout' : 'build'}
+    >
       <a className="campus-back" href={href('choose')}>
-        ← 换一件失物练手
+        ← 换一件失物练手（保留当前招领台）
       </a>
       <header className={'campus-brief campus-' + item}>
         <span className="campus-mini">
@@ -303,18 +308,34 @@ function CampusWorkshop({
         <div>
           <h1>{run ? '试用我的校园招领处' : '我的校园招领处'}</h1>
           <p>
-            {item === 'own' ? '自选失物' : name + '练习'} · {demo} 你会问「{prompt}」，还是换个问法？
+            {item === 'own' ? '自选失物' : name + '迁移练习'} · {demo}
           </p>
+          <details className="campus-hint">
+            <summary>需要一点出题灵感？</summary>
+            <p>{inspiration}（你也可以换成自己觉得更好的问法。）</p>
+          </details>
         </div>
       </header>
+      <div className="studio-mode-banner" data-mode={run ? 'tryout' : 'build'}>
+        <span className="studio-mode-pill">{run ? '同伴在试用' : '我在搭建'}</span>
+        <span>
+          {run
+            ? '现在可以像真实同学一样登记失物、按线索筛选，不适合这道题的失物可以留空。'
+            : '自由增删积木、设计自己的问题，随时点右侧按钮切换去试用。'}
+        </span>
+      </div>
       <div className="studio-tools">
-        <h2>{run ? '把招领台交给同伴' : '搭建台'}</h2>
-        <button className="lf-primary" disabled={!blocks.length} onClick={() => setRun(!run)}>
-          {run ? '回到搭建' : '打开招领台 →'}
+        <h2>{run ? '同伴试用招领台' : '搭建校园招领台'}</h2>
+        <button
+          className={run ? 'studio-back-build' : 'lf-primary'}
+          disabled={!blocks.length}
+          onClick={() => setRun(!run)}
+        >
+          {run ? '← 回到搭建台修改' : '交给同伴试一试 →'}
         </button>
       </div>
       <p className="studio-next" role="status">
-        <b>{run ? '同伴任务' : '下一步'}</b> {run ? trialCue : cue}
+        <b>{run ? '试用任务' : '眼前任务'}</b> {run ? trialCue : cue}
       </p>
       {run ? (
         <div className="app-renderer studio-preview">

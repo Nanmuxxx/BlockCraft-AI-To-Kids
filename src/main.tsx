@@ -14,12 +14,17 @@ const FirstLesson = lazy(async () => {
   return { default: lesson === 'lost-found-v1' ? Lesson : Library }
 })
 
-const lesson = new URLSearchParams(location.search).get('lesson')
+const params = new URLSearchParams(location.search)
+const lesson = params.get('lesson')
+const practice = params.get('practice')
 const classroom = IS_LEARNING_EDITION && location.pathname === '/'
 if (classroom) document.documentElement.classList.add('m-enter')
 if (classroom)
-  document.title =
-    lesson === 'lost-found-v1' ? '两只一模一样的水杯 · BlockCraft AI' : '学习工坊 · BlockCraft AI'
+  document.title = practice
+    ? '校园失物招领处 · BlockCraft AI'
+    : lesson === 'lost-found-v1'
+      ? '两只一模一样的水杯 · BlockCraft AI'
+      : '学习工坊 · BlockCraft AI'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

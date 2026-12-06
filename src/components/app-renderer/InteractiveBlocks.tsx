@@ -36,15 +36,15 @@ export function FilterControls({ runtime, block }: { runtime: AppRuntime; block:
     update(filter.query, values)
   }
   return <div className="renderer-editor">
-    <p>仅筛选：{block.targetBlockIds.map(id => state.spec.blocks.find(b => b.id === id)!.name).join('、')}。多个条件同时满足时显示；不会修改记录。</p>
-    <label>搜索<input type="search" maxLength={200} placeholder="搜索所选字段" value={filter.query} onChange={e => update(e.target.value, filter.values)} /></label>
+    <p className="renderer-filter-note">选好线索后，会筛选：{block.targetBlockIds.map(id => state.spec.blocks.find(b => b.id === id)!.name).join('、')}（不会删掉已登记的物品）。</p>
+    <label>按关键词找<input type="search" maxLength={200} placeholder="输入物品名称或线索词" value={filter.query} onChange={e => update(e.target.value, filter.values)} /></label>
     {block.fieldIds.map(id => {
       const field = entity.fields.find(f => f.id === id)!
-      return <label key={id}><span>{field.name}（精确匹配）</span>{field.type === 'select' || field.type === 'boolean'
-        ? <select value={String(filter.values[id] ?? '')} onChange={e => updateValue(id, e.target.value, field.type)}><option value="">全部</option>{(field.type === 'select' ? field.options : ['true', 'false']).map(value => <option key={value} value={value}>{field.type === 'boolean' ? value === 'true' ? '是' : '否' : value}</option>)}</select>
+      return <label key={id}><span>{field.name}</span>{field.type === 'select' || field.type === 'boolean'
+        ? <select value={String(filter.values[id] ?? '')} onChange={e => updateValue(id, e.target.value, field.type)}><option value="">全部（不限）</option>{(field.type === 'select' ? field.options : ['true', 'false']).map(value => <option key={value} value={value}>{field.type === 'boolean' ? value === 'true' ? '是' : '否' : value}</option>)}</select>
         : <input type={field.type === 'text' ? 'text' : field.type} maxLength={1000} step={field.type === 'number' ? 'any' : undefined} value={String(filter.values[id] ?? '')} onChange={e => updateValue(id, e.target.value, field.type)} />}</label>
     })}
-    <button type="button" onClick={() => update('', {})}>清除筛选</button>
+    <button type="button" onClick={() => update('', {})}>清空所有线索</button>
     {error && <p role="alert">{error}</p>}
   </div>
 }

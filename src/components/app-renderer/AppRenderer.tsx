@@ -66,10 +66,10 @@ function RecordList({ runtime, blockId, entityId, fieldIds }: { runtime: AppRunt
   }
   return <>
     <InteractionScope runtime={runtime} blockId={blockId} />
-    <p role="status">显示 {rows.length} / {(state.records[entityId] ?? []).length} 条记录</p>
-    <button type="button" onClick={() => { setAdding(true); setEditing(null) }}>新增记录</button>
+    <p role="status">当前显示 {rows.length} / {(state.records[entityId] ?? []).length} 件</p>
+    <button type="button" onClick={() => { setAdding(true); setEditing(null) }}>手动加一件</button>
     {adding && <RecordEditor fields={editorFields} onSave={create} onCancel={() => setAdding(false)} />}
-    {rows.length === 0 && <p>暂无记录</p>}
+    {rows.length === 0 && <p>清单还是空的。如果刚才选了筛选线索，可以清空一条试试看。</p>}
     <div className="renderer-table"><table>
       <thead><tr>{fields.map(field => <th key={field.id}>{field.name}</th>)}<th>操作</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.id}>{fields.map(field => <td key={field.id}>{typeof row.values[field.id] === 'boolean' ? row.values[field.id] ? '是' : '否' : String(row.values[field.id] ?? '—')}</td>)}

@@ -174,3 +174,20 @@
 .campus-continue {
   margin-top: 18px;
 }
+.campus-hint {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #6a4d38;
+}
+.campus-hint summary {
+  min-height: 34px;
+  font-weight: 650;
+  color: #8b461c;
+}
+.campus-hint p {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fffaf2;
+  border-left: 3px solid #d9702f;
+}

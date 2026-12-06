@@ -148,8 +148,9 @@
 .lf-progress button {
   border: none;
   background: transparent;
-  padding: 5px;
-  font-size: 0.95rem;
+  padding: 5px 4px;
+  font-size: 0.88rem;
+  white-space: nowrap;
 }
 .lf-progress button[aria-current='step'] {
   background: #713715;
@@ -291,6 +292,16 @@
   font: inherit;
   min-height: 44px;
   padding: 8px 11px;
+}
+.lf select {
+  display: inline-block;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23645447' d='M1.4 0L6 4.6 10.6 0 12 1.4l-6 6-6-6z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
 }
 .lf textarea {
   resize: vertical;

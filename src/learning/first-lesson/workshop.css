@@ -67,6 +67,7 @@
 }
 .lf-report > .lf-kicker, .lf-report > .lf-source {
   align-self: flex-start;
+  white-space: nowrap;
   border: 1px solid #a06539; border-radius: 3px;
   box-shadow: 2px 2px #ecb379;
   padding: 2px 10px;
@@ -155,7 +156,145 @@
 .lf-feature { padding: 0; }
 .lf-feature > div:first-child { display: grid; align-content: center; justify-items: start; }
 .lf-feature .lf-cups { min-height: 230px; }
+.lf-feature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.lf a.lf-secondary-link,
+.lf button.lf-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid #9d7d63;
+  border-radius: 8px;
+  background: #fffdf9;
+  color: #463225;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lf a.lf-secondary-link:hover,
+.lf button.lf-secondary-btn:hover:enabled {
+  background: #fff1e0;
+  border-color: #844e29;
+}
+.lf-campus-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: clamp(18px, 3vw, 30px);
+  margin: 20px 0;
+  background: #edf6f0;
+  border: 2px solid #7aa894;
+  border-radius: 14px;
+  box-shadow: 0 4px #cde2d6;
+}
+.lf-campus-card h2 {
+  margin: 4px 0 8px;
+}
+.lf-campus-card p {
+  margin: 0;
+  max-width: 44ch;
+  color: #3f584b;
+}
 .lf-old { background: #fffdf8; }
+.lf-old-desc {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.lf-session.lf-session--public {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #eef6f0;
+  border: 1px solid #9dc6b2;
+  box-shadow: none;
+  font-size: 0.86rem;
+  color: #2b5540;
+}
+.lf-session.lf-session--public strong {
+  font-size: 0.86rem;
+  color: #214a35;
+}
+.lf-progress-pill {
+  margin-left: auto;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #f8d5bc;
+  color: #6b3413;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+.lf-field-error-inline {
+  color: #92321c;
+  font-weight: 600;
+}
+.lf-studio-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin: 12px 0 18px;
+  background: #fff3e3;
+  border: 1px solid #dfc19d;
+  border-radius: 10px;
+}
+.lf-studio-switch p {
+  margin: 0;
+  color: #543e30;
+}
+.lf-roleplay-card {
+  padding: 12px 16px;
+  margin: 14px 0;
+  background: #edf2fc;
+  border-left: 4px solid #6b88bd;
+  border-radius: 6px;
+}
+.lf-roleplay-card p {
+  margin: 0;
+}
+.lf-coach-lead {
+  font-size: 1.08rem;
+  color: #462715;
+}
+.lf-coach-local {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #ecf6f0;
+  border-left: 3px solid #59967a;
+  color: #2c5240;
+  font-size: 0.92rem;
+}
+.lf-coach-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.lf-coach-meta {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: #7a6b5f;
+}
+.lf-coach-meta summary {
+  min-height: 32px;
+  font-size: 0.8rem;
+  color: #7a6b5f;
+}
 .lf-predictions fieldset, .lf-revise-edit, .lf-coach, .lf-candidates, .lf-register {
   border: 1px solid #c4ac90; border-radius: 9px;
   background: #fffdf8; box-shadow: 0 3px #e7d6bf;

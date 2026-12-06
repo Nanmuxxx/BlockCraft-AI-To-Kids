@@ -92,8 +92,9 @@ export function StudioJournal({
   if (phase === 'peer')
     return (
       <section className="studio-journal">
-        <h3>把屏幕交给同伴</h3>
-        {field('studioPeer', '试用时，同伴说了哪句话？')}
+        <h3>听听同伴试用后的想法</h3>
+        <p className="studio-journal-hint">刚才他在哪道题停了一下？记下他的原话，等会儿我们挑一处改改。</p>
+        {field('studioPeer', '同伴的原话或卡住的地方', '比如：我不知道“款式”是什么意思，停了一会儿才选')}
         <button
           className="lf-primary"
           disabled={!ready || !notes.studioPeer.trim()}
@@ -101,24 +102,34 @@ export function StudioJournal({
             if (patch({ studioBefore: snapshot() })) advance('revise')
           }}
         >
-          记下试用结果，去改进 →
+          保存建议，去改进作品 →
         </button>
       </section>
     )
   if (phase === 'revise')
     return (
       <section className="studio-journal">
-        <h3>再请同一位同伴试一次</h3>
-        <div className="studio-first-feedback"><strong>第一次试用时，同伴说</strong><p>{notes.studioPeer}</p><small>{notes.studioBefore}</small></div>
-        {field('studioRevisionAdvice', '改过以后，你或同伴还有什么建议？', '比如：现在我能选颜色了，还想加一个“记不清”的选项。')}
-        {!ready ? (retry ? <button className="lf-primary" onClick={retry}>把招领台交给同伴再试一次</button> : <p>先往拼搭板放一块积木，就能请同伴试用。</p>) : <button
-          className="lf-primary"
-          onClick={() => {
-            if (patch({ studioAfter: snapshot() })) advance('blind')
-          }}
-        >
-          保存记录，去帮小满找杯子 →
-        </button>}
+        <h3>改完后，再请同伴试一次</h3>
+        <div className="studio-first-feedback"><strong>刚才同伴说</strong><p>{notes.studioPeer}</p><small>{notes.studioBefore}</small></div>
+        {field('studioRevisionAdvice', '改过以后，同伴觉得顺手了吗？还有什么建议？', '比如：改成“怎么打开？”后，他一下子就选对了。')}
+        {!ready ? (
+          retry ? (
+            <p className="studio-journal-hint">
+              在上面改好积木后，点右上角「交给同伴再试一次」，看看改动有没有起作用。
+            </p>
+          ) : (
+            <p>先往拼搭板放一块积木，就能请同伴试用。</p>
+          )
+        ) : (
+          <button
+            className="lf-primary"
+            onClick={() => {
+              if (patch({ studioAfter: snapshot() })) advance('blind')
+            }}
+          >
+            保存建议，去帮小满找杯子 →
+          </button>
+        )}
       </section>
     )
   if (phase === 'export')

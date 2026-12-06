@@ -99,6 +99,7 @@ export function CardClues({
   applied,
   onRepair,
   onSave,
+  revealSkipped = true,
 }: {
   runtime: AppRuntime
   cardId: CaseId
@@ -106,6 +107,7 @@ export function CardClues({
   applied: Clues
   onRepair?: (selected: FieldId[]) => void
   onSave: () => void
+  revealSkipped?: boolean
 }) {
   const [draft, setDraft] = useState<FieldId[] | null>(null)
   const state = runtime.getSnapshot(),
@@ -130,7 +132,11 @@ export function CardClues({
       <strong>{card.name} · 线索核对</strong>
       <p>实际采用：{describeClues(applied, fields)}</p>
       {Object.keys(skipped).length > 0 && (
-        <p>本卡尚未采用：{describeClues(skipped, fields)}。可在筛选区试一试。</p>
+        <p>
+          {revealSkipped
+            ? `本卡尚未采用：${describeClues(skipped, fields)}。可在筛选区试一试。`
+            : '报失卡里还有没试过的线索。试着在上面的筛选框里选一选，看看清单会怎么变。'}
+        </p>
       )}
       {Object.keys(missing).length > 0 && (
         <p className="lf-missing">
