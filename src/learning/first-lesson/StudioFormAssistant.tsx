@@ -164,7 +164,7 @@ export function StudioFormAssistant({
       const actual = lookup ? pending.current!.request : r
       pending.current = { key, request: actual }
       const result = await coachFetch(actual, lookup, scope)
-      if (result.status === 'ready' || result.status === 'stale') pending.current = null
+      if (result.status !== 'pending') pending.current = null
       if (version !== ticket.current) return
       if (result.status !== 'ready')
         return say(

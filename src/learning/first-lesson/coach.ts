@@ -51,7 +51,7 @@ export async function coachFetch(
 export const sourceLabels = {
   'offline-hint': '本地提示',
   'live-mochi': 'Mochi 老师（Kimi）',
-  'simulated-mochi': 'Mochi 老师',
+  'simulated-mochi': '模拟 Mochi',
   'class-example': '课堂示例',
 }
 export const errorLabels: Record<ErrorCode, string> = {
@@ -61,7 +61,7 @@ export const errorLabels: Record<ErrorCode, string> = {
   'id-conflict': '刚才那条请求重复了，请再点一次',
   timeout: 'Mochi 刚才想太久了，再点一次试试',
   'rate-limit': '问得太快啦，过几秒再喊 Mochi',
-  'budget-exhausted': '今天课堂的 Mochi 提问次数用完啦，先和同伴一起试试',
+  'budget-exhausted': '课堂 AI 余额暂时不足，可以先和同伴一起试试',
   'provider-error': 'Mochi 暂时没连上，先和同伴动手试一试',
   'invalid-output': 'Mochi 刚才没说清楚，可以再问一次',
   unavailable: 'Mochi 暂时休息了，先和同伴一起动手试试',

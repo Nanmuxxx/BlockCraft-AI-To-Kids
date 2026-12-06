@@ -309,3 +309,19 @@ test('live Kimi mentor replies accept warm original Chinese guidance while block
     assert.equal(suggestion(review, JSON.stringify({ questionId: 'opening', reason: unsafe })), null)
   }
 })
+
+test('public Kimi requests fit the actual ledger reservation preflight for every lesson action', () => {
+  const all = ['opening','place','pattern','color']
+  const requests = [rename, {...review, selectedFields:all}]
+  for (const mission of ['campus','cup','unknown','intake']) {
+    for (const blocks of [[],['list'],['form','list','filter','metric']]) {
+      const design = {mission, blocks, formSize:50, customFields:50, clues:all}
+      for (const formEdit of [undefined,...['first','last','add'].map(action=>({action,candidates:all}))])
+        requests.push({...review, selectedFields:all, design:{...design,...(formEdit?{formEdit}:{})}})
+    }
+  }
+  for (const req of requests) {
+    const bytes = Buffer.byteLength(JSON.stringify(providerBody(req,'kimi-k3.1-pro').messages))+256
+    assert.ok(bytes<=pricing({PUBLIC_CLASSROOM:'1'}).limits.input, 'request outside reservation: '+bytes)
+  }
+})

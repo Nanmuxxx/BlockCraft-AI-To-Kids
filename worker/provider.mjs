@@ -132,13 +132,11 @@ export function providerBody(r, model = 'deepseek-flash') {
               ? '孩子主动请你帮忙优化招领登记表。请从候选题目里选一个最符合当前任务和改表方向的 questionId，再用 Mochi 的口吻说明为什么这样改对同伴更友好，并邀请他改完后请同伴试填看看。'
               : '孩子正在自己搭建失物招领台。请先看见并肯定他已经放好的积木或选好的线索，再用清晰易懂的小逻辑给出一个马上能动手试的建议，最后留一个温和的开放小问题激发他的好奇心。',
             作品现状: describeDesign(r.design, r.selectedFields),
-            参考思路: choices(r).reason,
           }
         : {
             场景: '水杯课堂审阅环节：桌上有两只都是蓝色、都贴着猫贴纸的水杯。孩子刚刚挑出了想记录的线索，请结合他已选的线索，肯定他的观察，再从逻辑上引导他思考还有哪项特征最能把两只相似的杯子分开。',
             孩子已勾选的线索: r.selectedFields.map((k) => fieldNames[k] || k),
             尚未勾选的线索: fieldIds.filter((k) => !r.selectedFields.includes(k)).map((k) => fieldNames[k] || k),
-            参考思路: choices(r).reason,
           }
       : {
           场景: '同伴试用后改进环节：孩子观察了同伴试用招领台时卡住的地方，想把一个字段名改得更让同伴一看就懂。请从 allowed.proposedLabel 中挑一个最贴合意图的名称，并用 Mochi 的口吻肯定他注意到了同伴的感受，说明为什么这个新问法更好懂，再鼓励他改完请同伴再试一次。',
@@ -146,21 +144,14 @@ export function providerBody(r, model = 'deepseek-flash') {
           同伴卡住的现象: r.observation === 'unclear-label' ? '原来的词不太好懂，同伴停下来想了一会儿' : '同伴找选项花了不少时间',
           孩子想改的方向: r.intent === 'ask-question' ? '把名词换成一句好懂的小问题' : '改得更简短好读',
         }
-  const schemaRule =
-    r.kind === 'review'
-      ? '请输出单个 JSON 对象，且严格只包含两个键："questionId" 和 "reason"（严禁输出 fieldId、proposedLabel 或其他任何多余的键）。其中 questionId 必须严格从 allowed.questionId 中选一项。'
-      : '请输出单个 JSON 对象，且严格只包含三个键："fieldId"、"proposedLabel" 和 "reason"（严禁输出 questionId 或其他任何多余的键）。其中 fieldId 和 proposedLabel 必须严格从 allowed 对应数组中选一项。'
+  const { reason, ...allowed } = choices(r)
+  const guidance = kimi ? { allowed, 提示方向: reason[0] } : { allowed: { ...allowed, reason } }
+  const schemaRule = r.kind === 'review'
+    ? '只输出 JSON {questionId,reason}。questionId 取自 allowed。'
+    : '只输出 JSON {fieldId,proposedLabel,reason}。前两项取自 allowed。'
   const systemPrompt = kimi
-    ? [
-        '你是 Mochi，一位温柔、耐心、善于鼓励和启发思考的小猫导师，正陪 8–12 岁的孩子一起搭建「失物招领台」。',
-        schemaRule,
-        'reason 请你亲自用 Mochi 的口吻写 2–3 句自然温暖的中文（严格控制在 50–120 字以内，单段不换行），遵循三步节奏：',
-        '1) 真诚看见并肯定孩子已经做出的具体行动（不空洞夸奖）；',
-        '2) 用孩子听得懂的因果逻辑，给出一个眼前就能动手试的小动作；',
-        '3) 结尾留 1 个温和的好奇心小问题，把发现和决定权留给孩子。',
-        '风格要求：像真人面对面轻声说话，不用软件术语，不每句加“喵”，不连续发问，绝不提前剧透隐藏答案，绝不索要任何真实个人信息。如果孩子有自己新设计的问题，你看不到题目文字，只能诚实地鼓励他请同伴试填观察效果。',
-      ].join('\n')
-    : '你是课堂助手。输出单个JSON对象。每个键的值必须是给出的allowed列表中的一项；不增加键。opening指打开方式，place指发现地点。不要猜主人或公布隐藏答案。'
+    ? schemaRule + '你是儿童导师 Mochi。reason 用两句温暖的中文：说出孩子做了什么，建议一个能动手试的小动作，留一个问题。只看得到预设线索和数量。勿猜失主、泄题、索要个人资料。'
+    : schemaRule + 'reason 也必须选自 allowed。'
   return {
     model,
     response_format: { type: 'json_object' },
@@ -176,7 +167,7 @@ export function providerBody(r, model = 'deepseek-flash') {
         role: 'system',
         content: systemPrompt,
       },
-      { role: 'user', content: JSON.stringify({ ...context, allowed: choices(r) }) },
+      { role: 'user', content: JSON.stringify({ ...context, ...guidance }) },
     ],
   }
 }

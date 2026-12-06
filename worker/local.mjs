@@ -74,19 +74,20 @@ Object.assign(config.vars, {
   ...(values.public || liveKimi ? { PUBLIC_CLASSROOM: '1', AI_BUDGET_CNY: liveKimi ? values.budget : '100' } : {}),
   MODE: liveKimi ? 'live' : 'simulation',
   ACCOUNT_KIND: liveKimi ? 'live' : 'simulation',
-  ...(liveKimi ? { MOONSHOT_API_KEY: process.env.MOONSHOT_API_KEY } : {}),
   CLASS_ID: liveKimi ? 'local-live' : 'rehearsal',
   GROUP_HASHES: JSON.stringify(groups),
   SESSION_SECRET: randomBytes(36).toString('hex'),
-  TEACHER_SECRET: 'classroom-simulation-operator',
+  TEACHER_SECRET: liveKimi ? randomBytes(36).toString('hex') : 'classroom-simulation-operator',
   SIM_CALLS: values['account-limit'],
   GROUP_CALLS: values['group-limit'],
   SIM_FAULT: values.fault,
 })
 const cfg = join(temp, 'wrangler.json')
 writeFileSync(cfg, JSON.stringify(config), { mode: 0o600 })
+const secrets = join(temp, '.dev.vars')
+if (liveKimi) writeFileSync(secrets, 'MOONSHOT_API_KEY=' + JSON.stringify(process.env.MOONSHOT_API_KEY) + '\n', { mode: 0o600 })
 const cleanup = () => {
-  try { rmSync(cfg, { force: true }) } catch {}
+  for (const file of [secrets, cfg]) rmSync(file, { force: true })
 }
 const child = spawn(
   process.execPath,
@@ -103,7 +104,7 @@ const child = spawn(
     '--config',
     cfg,
     '--persist-to',
-    resolve(values.state || join(temp, 'state')),
+    resolve(values.state || (liveKimi ? join(root, '.wrangler', 'state', 'local-live') : join(temp, 'state'))),
   ],
   { stdio: 'inherit', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } },
 )

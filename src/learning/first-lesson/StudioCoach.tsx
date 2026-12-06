@@ -72,7 +72,7 @@ export function StudioCoach({
       const lookup =
         !!last.current &&
         last.current.revision === state.revision &&
-        (answer?.status === 'pending' || answer?.status === 'degraded')
+        answer?.status === 'pending'
       const request = lookup ? last.current! : r
       last.current = request
       setAnswer(await coachFetch(request, lookup, scope))
@@ -102,7 +102,7 @@ export function StudioCoach({
         <button className="lf-primary" disabled={busy || !scope || !status?.available} onClick={() => void ask()}>
           {busy
             ? 'Mochi 正在认真看你的积木…'
-            : answer?.status === 'degraded' || answer?.status === 'pending'
+            : answer?.status === 'pending' ? '查看这次回复' : answer?.status === 'degraded'
               ? '再问 Mochi 一次'
               : changedSinceAnswer
                 ? '积木改好啦，请 Mochi 再看看'

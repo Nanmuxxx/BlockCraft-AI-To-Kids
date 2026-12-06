@@ -48,7 +48,7 @@ function RecordEditor({ fields, initial, onSave, onCancel, buttonText }: {
   </form>
 }
 
-function RecordList({ runtime, blockId, entityId, fieldIds }: { runtime: AppRuntime; blockId: string; entityId: string; fieldIds: string[] }) {
+function RecordList({ runtime, blockId, entityId, fieldIds, lostAndFound }: { lostAndFound: boolean; runtime: AppRuntime; blockId: string; entityId: string; fieldIds: string[] }) {
   const state = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot, runtime.getSnapshot)
   const entity = state.spec.entities.find(entity => entity.id === entityId)!
   const fields = fieldIds.map(id => entity.fields.find(field => field.id === id)!)
@@ -66,10 +66,10 @@ function RecordList({ runtime, blockId, entityId, fieldIds }: { runtime: AppRunt
   }
   return <>
     <InteractionScope runtime={runtime} blockId={blockId} />
-    <p role="status">当前显示 {rows.length} / {(state.records[entityId] ?? []).length} 件</p>
-    <button type="button" onClick={() => { setAdding(true); setEditing(null) }}>手动加一件</button>
+    <p role="status">当前显示 {rows.length} / {(state.records[entityId] ?? []).length} {lostAndFound ? '件' : '条记录'}</p>
+    <button type="button" onClick={() => { setAdding(true); setEditing(null) }}>{lostAndFound ? '手动加一件' : '新增记录'}</button>
     {adding && <RecordEditor fields={editorFields} onSave={create} onCancel={() => setAdding(false)} />}
-    {rows.length === 0 && <p>清单还是空的。如果刚才选了筛选线索，可以清空一条试试看。</p>}
+    {rows.length === 0 && <p>{lostAndFound ? (state.records[entityId]?.length ? '没有物品符合这些线索。试试清空一条。' : '还没有物品。先登记一件，再来这里看看。') : '暂无记录'}</p>}
     <div className="renderer-table"><table>
       <thead><tr>{fields.map(field => <th key={field.id}>{field.name}</th>)}<th>操作</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.id}>{fields.map(field => <td key={field.id}>{typeof row.values[field.id] === 'boolean' ? row.values[field.id] ? '是' : '否' : String(row.values[field.id] ?? '—')}</td>)}
@@ -128,7 +128,7 @@ function GalleryBlock({ runtime, block }: { runtime: AppRuntime; block: Extract<
 }
 
 /** Render exactly one trusted builtin against the shared runtime facade. */
-export function BuiltinBlockRenderer({ runtime, blockId }: { runtime: AppRuntime; blockId: BlockSpec['id'] }) {
+export function BuiltinBlockRenderer({ runtime, blockId, lostAndFound = false }: { lostAndFound?: boolean; runtime: AppRuntime; blockId: BlockSpec['id'] }) {
   const state = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot, runtime.getSnapshot)
   const view = useSyncExternalStore(runtime.subscribeInteractions, runtime.getInteractionSnapshot, runtime.getInteractionSnapshot)
   const block = state.spec.blocks.find(block => block.id === blockId)
@@ -140,11 +140,11 @@ export function BuiltinBlockRenderer({ runtime, blockId }: { runtime: AppRuntime
   const presentation = readBlockPresentation(block)
   return <section className={`renderer-block renderer-block--${block.type}`} aria-label={block.name} style={blockCardStyle(presentation)}>
     <h2>{block.name}</h2>
-    {block.type === 'filter' ? <FilterControls runtime={runtime} block={block} />
+    {block.type === 'filter' ? <FilterControls runtime={runtime} block={block} lostAndFound={lostAndFound} />
       : block.type === 'chart' ? <GroupChart runtime={runtime} block={block} />
       : block.type === 'details' ? <RecordDetails runtime={runtime} block={block} />
       : block.type === 'metric' ? <><InteractionScope runtime={runtime} blockId={blockId} /><output className="renderer-metric" aria-live="polite">{metricValue(state, block, visibleRecords(state, view, blockId)).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}</output></>
-      : block.type === 'list' ? <RecordList runtime={runtime} blockId={blockId} entityId={entity.id} fieldIds={block.fieldIds} />
+      : block.type === 'list' ? <RecordList lostAndFound={lostAndFound} runtime={runtime} blockId={blockId} entityId={entity.id} fieldIds={block.fieldIds} />
         : <RecordEditor buttonText={presentation.buttonText} fields={block.fieldIds.map(id => entity.fields.find(field => field.id === id)!)} onSave={values => runtime.dispatch({ type: 'create', entityId: entity.id, record: { id: `record-${crypto.randomUUID()}`, values } })} />}
   </section>
 }

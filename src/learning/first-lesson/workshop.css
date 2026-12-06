@@ -153,6 +153,8 @@
   background: #f6bb83; font: 800 15px/1 ui-monospace,monospace;
 }
 .lf-cups figure:last-of-type figcaption b { background: #c0d1e9; }
+.lf-library { --course-card-inset: clamp(18px, 3vw, 36px); }
+.lf-library .lf-feature > div:first-child { padding-inline: var(--course-card-inset); }
 .lf-feature { padding: 0; }
 .lf-feature > div:first-child { display: grid; align-content: center; justify-items: start; }
 .lf-feature .lf-cups { min-height: 230px; }
@@ -189,7 +191,7 @@
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
-  padding: clamp(18px, 3vw, 30px);
+  padding: clamp(18px, 3vw, 30px) var(--course-card-inset);
   margin: 20px 0;
   background: #edf6f0;
   border: 2px solid #7aa894;
@@ -204,7 +206,7 @@
   max-width: 44ch;
   color: #3f584b;
 }
-.lf-old { background: #fffdf8; }
+.lf-old { background: #fffdf8; padding-inline: var(--course-card-inset); border-inline-width: 2px; }
 .lf-old-desc {
   margin: 4px 0 0;
   color: var(--muted);

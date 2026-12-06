@@ -127,12 +127,12 @@ async function passReview(page, selected) {
   const reasons = page.getByRole('textbox', { name: /我的理由/ })
   await reasons.nth(0).fill('两只都是蓝色。')
   await reasons.nth(1).fill('两只都贴了猫。')
-  await button(page, /提交初判/).click()
-  await page.getByLabel(/你们想追问什么/).fill('该比较哪一种特征？')
-  await button(page, /选择登记特征/).click()
+  await button(page, /提交两人判断/).click()
+  await page.getByLabel(/你们想多问小满哪一句话/).fill('该比较哪一种特征？')
+  await button(page, /选出要登记的线索/).click()
   for (const key of fieldIds)
     await page.getByRole('checkbox', { name: fields[key], exact: true }).setChecked(selected.includes(key))
-  await button(page, baseline ? '请 Mochi 帮我检查' : '请 Mochi 检查我选的线索').click()
+  await button(page, baseline ? '请 Mochi 帮我检查' : '请 Mochi 看看我选的线索').click()
   await page.locator('[data-source="simulated-mochi"]').waitFor()
   await page.getByLabel(/你们怎样处理建议/).selectOption('改写')
   await page.getByLabel('我们的追问与取舍理由').fill('先核对我们实际登记的特征。')
@@ -148,7 +148,7 @@ async function passReview(page, selected) {
 }
 
 async function build(page, selected) {
-  await button(page, '连接表单、筛选和清单').click()
+  await button(page, '拼好三块积木（登记表 + 筛选 + 清单）').click()
   for (const [letter, opening] of [
     ['E', '拉链'],
     ['F', '按扣'],

@@ -340,7 +340,7 @@ function CampusWorkshop({
       {run ? (
         <div className="app-renderer studio-preview">
           {blocks.map((b) => (
-            <BuiltinBlockRenderer key={b.id} blockId={b.id} runtime={runtime} />
+            <BuiltinBlockRenderer lostAndFound key={b.id} blockId={b.id} runtime={runtime} />
           ))}
         </div>
       ) : (

@@ -19,7 +19,7 @@ export function InteractionScope({ runtime, blockId }: { runtime: AppRuntime; bl
   return sources.length ? <p className="renderer-scope" role="status">当前结果受以下筛选影响：{sources.join('；')}</p> : null
 }
 
-export function FilterControls({ runtime, block }: { runtime: AppRuntime; block: Extract<BlockSpec, { type: 'filter' }> }) {
+export function FilterControls({ runtime, block, lostAndFound = false }: { lostAndFound?: boolean; runtime: AppRuntime; block: Extract<BlockSpec, { type: 'filter' }> }) {
   const state = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot, runtime.getSnapshot)
   const view = useSyncExternalStore(runtime.subscribeInteractions, runtime.getInteractionSnapshot, runtime.getInteractionSnapshot)
   const filter = view.filters[block.id] ?? { query: '', values: {} }
@@ -35,16 +35,17 @@ export function FilterControls({ runtime, block }: { runtime: AppRuntime; block:
     else values[id] = type === 'number' ? Number(raw) : type === 'boolean' ? raw === 'true' : raw
     update(filter.query, values)
   }
+  const targets = block.targetBlockIds.map(id => state.spec.blocks.find(b => b.id === id)!.name).join('、')
   return <div className="renderer-editor">
-    <p className="renderer-filter-note">选好线索后，会筛选：{block.targetBlockIds.map(id => state.spec.blocks.find(b => b.id === id)!.name).join('、')}（不会删掉已登记的物品）。</p>
-    <label>按关键词找<input type="search" maxLength={200} placeholder="输入物品名称或线索词" value={filter.query} onChange={e => update(e.target.value, filter.values)} /></label>
+    <p className="renderer-filter-note">{lostAndFound ? (targets ? '选好线索后，会筛选：' + targets + '（不会删掉已登记的物品）。' : '先把筛选积木接到清单或计数器，再试试线索。') : '仅筛选：' + targets + '。多个条件同时满足时显示；不会修改记录。'}</p>
+    <label>{lostAndFound ? '按关键词找' : '搜索'}<input type="search" maxLength={200} placeholder={lostAndFound ? '输入物品名称或线索词' : '搜索所选字段'} value={filter.query} onChange={e => update(e.target.value, filter.values)} /></label>
     {block.fieldIds.map(id => {
       const field = entity.fields.find(f => f.id === id)!
-      return <label key={id}><span>{field.name}</span>{field.type === 'select' || field.type === 'boolean'
-        ? <select value={String(filter.values[id] ?? '')} onChange={e => updateValue(id, e.target.value, field.type)}><option value="">全部（不限）</option>{(field.type === 'select' ? field.options : ['true', 'false']).map(value => <option key={value} value={value}>{field.type === 'boolean' ? value === 'true' ? '是' : '否' : value}</option>)}</select>
+      return <label key={id}><span>{field.name}{lostAndFound ? '' : '（精确匹配）'}</span>{field.type === 'select' || field.type === 'boolean'
+        ? <select value={String(filter.values[id] ?? '')} onChange={e => updateValue(id, e.target.value, field.type)}><option value="">{lostAndFound ? '全部（不限）' : '全部'}</option>{(field.type === 'select' ? field.options : ['true', 'false']).map(value => <option key={value} value={value}>{field.type === 'boolean' ? value === 'true' ? '是' : '否' : value}</option>)}</select>
         : <input type={field.type === 'text' ? 'text' : field.type} maxLength={1000} step={field.type === 'number' ? 'any' : undefined} value={String(filter.values[id] ?? '')} onChange={e => updateValue(id, e.target.value, field.type)} />}</label>
     })}
-    <button type="button" onClick={() => update('', {})}>清空所有线索</button>
+    <button type="button" onClick={() => update('', {})}>{lostAndFound ? '清空所有线索' : '清除筛选'}</button>
     {error && <p role="alert">{error}</p>}
   </div>
 }

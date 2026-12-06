@@ -9,13 +9,22 @@ test('two public visitors can use Mochi without codes and get separate receipts'
   t.after(()=>browser.close())
   const page = await browser.newPage()
   await page.goto(origin+'/?edition=learn&lesson=lost-found-v1&practice=pouch')
-  await page.getByRole('button',{name:'请模拟 Mochi 看作品'}).click()
+  let failedId
+  await page.route('**/api/mochi/coach', async route => {
+    failedId = route.request().postDataJSON().requestId
+    await route.abort()
+  }, { times: 1 })
+  await page.getByRole('button',{name:'请 Mochi 看看我的作品'}).click()
+  await page.locator('[data-source="offline-hint"]').waitFor()
+  await page.getByRole('button',{name:'再问 Mochi 一次'}).click()
   await page.locator('[data-source="simulated-mochi"]').waitFor()
   const getSession=p=>p.evaluate(async()=>await (await fetch('/api/class/session')).json())
   const visitor=await getSession(page)
   assert.ok(visitor.guest)
   const id=page.locator('[data-request-id]')
   const receipt=await id.getAttribute('data-request-id')
+  assert.ok(failedId)
+  assert.notEqual(receipt,failedId)
   await page.reload()
   assert.equal((await getSession(page)).scope,visitor.scope)
   const other=await browser.newPage()

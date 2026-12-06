@@ -230,7 +230,7 @@ export function FreeStudio({ id, initial, save, scope, status, mission, chooseMi
           <div className="app-renderer studio-preview">
             {blocks.map((b) => {
               if (b.type !== 'list')
-                return <BuiltinBlockRenderer key={b.id} runtime={runtime} blockId={b.id} />
+                return <BuiltinBlockRenderer lostAndFound key={b.id} runtime={runtime} blockId={b.id} />
               const rows = visibleRecords(state, view, b.id)
               return (
                 <section className="renderer-block studio-results" key={b.id} aria-label={b.name}>

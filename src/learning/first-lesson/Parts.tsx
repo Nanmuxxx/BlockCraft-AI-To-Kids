@@ -500,9 +500,12 @@ export function CoachBox({
                 重新发送给 Mochi
               </button>
             )}
+            {fallback && !disabled && (
+              <button disabled={busy} onClick={onAsk}>再问一次</button>
+            )}
             {(pending || fallback) && (
               <button disabled={busy} onClick={onLookup}>
-                再问一次
+                查看这次回复
               </button>
             )}
           </div>

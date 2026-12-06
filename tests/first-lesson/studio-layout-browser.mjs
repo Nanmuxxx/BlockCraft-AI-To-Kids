@@ -42,7 +42,7 @@ test('the classroom entry, workspace and navigation share a gutter at five width
     await start.click()
     assert.equal(await page.locator(':focus').getAttribute('id'), 'studio-work')
     await page.getByRole('button', { name: '添加物品清单' }).click()
-    await page.getByRole('button', { name: '让同伴试用 →' }).click()
+    await page.getByRole('button', { name: '交给同伴试一试 →' }).click()
     await page.getByRole('region', { name: '物品清单', exact: true }).waitFor()
     await page.close()
   }
